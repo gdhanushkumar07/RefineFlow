@@ -1,5 +1,25 @@
+# Python virtual environments & bytecode
+.venv/
+venv/
+ENV/
+env/
 __pycache__/
 *.pyc
-.venv/
+*.pyo
+*.pyd
+
+# Dump & legacy unneeded files
+dump/
+
+# Environment secrets & local config
 .env
+.env.local
+
+# OS & Editor files
 .DS_Store
+.vscode/
+.idea/
+
+# Testing & Logs
+.pytest_cache/
+*.log
