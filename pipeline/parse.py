@@ -70,7 +70,7 @@ def parse_product_description_heuristic(part_desc: Optional[str], mfg_part_num: 
             connection_guess = conn
             break
 
-    # 4. Dimension / Size extraction (e.g. 1/2", 3/4 in, 2", 150#)
+    # 4. Dimension / Size extraction
     dimensions_raw = []
     dim_matches = re.findall(r"\b\d+(?:/\d+)?(?:\.\d+)?\s*(?:\"|in|inch|inches|#|psi|lb|lbs)?\b", desc, flags=re.IGNORECASE)
     for match in dim_matches:
@@ -78,13 +78,13 @@ def parse_product_description_heuristic(part_desc: Optional[str], mfg_part_num: 
         if m_str and len(m_str) > 1 and not m_str.isdigit():
             dimensions_raw.append(m_str)
 
-    # 5. Pack count extraction (e.g. "Pack of 10", "10 Pack", "10/Box", "Box of 5")
+    # 5. Pack count extraction
     pack_count = None
     pack_match = re.search(r"\b(?:pack of|box of|pk of)\s*(\d+)\b|\b(\d+)\s*(?:/box|/pk|pack|pcs|count|ct)\b", desc, flags=re.IGNORECASE)
     if pack_match:
         pack_count = pack_match.group(1) or pack_match.group(2)
 
-    # 6. Pressure Rating guess (e.g. 150 lb, 3000 psi, Class 150, 600 PSI)
+    # 6. Pressure Rating guess
     pressure_guess = None
     press_match = re.search(r"\b(?:class\s*)?(\d+)\s*(?:#|lb|lbs|psi)\b", desc, flags=re.IGNORECASE)
     if press_match:
@@ -112,15 +112,42 @@ def parse_product_description_heuristic(part_desc: Optional[str], mfg_part_num: 
 def parse_product_description(part_desc: Optional[str], mfg_part_num: Optional[str] = None) -> ParsedHints:
     """
     Stage 2 — Product Parser.
-    Hybrid LLM + Heuristic Parser.
-    If OPENAI_API_KEY or LLM client is configured in .env, calls LLM for hypothesis generation.
-    Otherwise uses deterministic heuristic extraction.
+    Primary LLM: Google Gemini API (GEMINI_API_KEY).
+    Secondary LLM: OpenAI API (OPENAI_API_KEY).
+    Fallback: Deterministic Heuristic Engine.
     """
-    api_key = os.environ.get("OPENAI_API_KEY")
-    if api_key and part_desc:
+    gemini_key = os.environ.get("GEMINI_API_KEY")
+    if gemini_key and part_desc:
+        try:
+            from google import genai
+            client = genai.Client(api_key=gemini_key)
+            prompt = f"Parse the following product description into structured JSON hints:\nPart Number: {mfg_part_num or ''}\nDescription: {part_desc}\n\nRespond strictly with JSON schema: {{ 'mpn': str, 'brand_guess': str, 'product_type_guess': str, 'material_guess': str, 'connection_type_guess': str, 'dimensions_raw': list[str], 'pack_count': str, 'pressure_guess': str }}"
+
+            response = client.models.generate_content(
+                model="gemini-2.5-flash",
+                contents=prompt,
+                config={"response_mime_type": "application/json"}
+            )
+            data = json.loads(response.text)
+            return ParsedHints(
+                mpn=data.get("mpn") or mfg_part_num,
+                brand_guess=data.get("brand_guess"),
+                product_type_guess=data.get("product_type_guess"),
+                material_guess=data.get("material_guess"),
+                connection_type_guess=data.get("connection_type_guess"),
+                dimensions_raw=data.get("dimensions_raw") or [],
+                pack_count=data.get("pack_count"),
+                pressure_guess=data.get("pressure_guess"),
+            )
+        except Exception as e:
+            pass  # Fall back to OpenAI or Heuristic on error
+
+    # Secondary LLM fallback: OpenAI API
+    openai_key = os.environ.get("OPENAI_API_KEY")
+    if openai_key and part_desc:
         try:
             import openai
-            client = openai.OpenAI(api_key=api_key)
+            client = openai.OpenAI(api_key=openai_key)
             prompt = f"Parse the following product description into structured JSON hints:\nPart Number: {mfg_part_num or ''}\nDescription: {part_desc}\n\nRespond strictly with JSON schema: {{ 'mpn': str, 'brand_guess': str, 'product_type_guess': str, 'material_guess': str, 'connection_type_guess': str, 'dimensions_raw': list[str], 'pack_count': str, 'pressure_guess': str }}"
 
             response = client.chat.completions.create(
