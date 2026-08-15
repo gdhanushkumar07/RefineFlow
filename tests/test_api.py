@@ -48,7 +48,14 @@ def test_api_endpoints():
     assert res_metrics.json()["metrics"]["total_rows_evaluated"] == 200
     print("Metrics endpoint test passed!")
 
-    print("✅ All API and Workbench UI tests passed successfully!")
+    # 5. Export CSV endpoint
+    res_csv = client.get("/export/csv?max_rows=5")
+    assert res_csv.status_code == 200
+    assert "text/csv" in res_csv.headers["content-type"]
+    assert "MANUFACTURER_NAME" in res_csv.text
+    print("CSV Export endpoint test passed!")
+
+    print("✅ All API, UI, and CSV Export tests passed successfully!")
 
 
 if __name__ == "__main__":

@@ -27,7 +27,6 @@ REQUIRED_MVP_FIELDS = [
     "BRAND_NAME",
     "MANUFACTURER_PART_NUMBER",
     "Classpath",
-    "Fitting Type",
 ]
 
 
@@ -48,7 +47,15 @@ def validate_enriched_product(record: Dict[str, Any], attributes_meta: Optional[
         else:
             reasons.append(f"Missing required field: {field}")
 
-    completeness_rate = populated_count / len(REQUIRED_MVP_FIELDS) if REQUIRED_MVP_FIELDS else 1.0
+    # Check for product type attribute (Fitting Type or Faucet Type)
+    type_attr = record.get("Fitting Type") or record.get("Faucet Type")
+    if type_attr and str(type_attr).strip():
+        populated_count += 1
+    else:
+        reasons.append("Missing product type attribute (Fitting Type or Faucet Type)")
+
+    total_req_count = len(REQUIRED_MVP_FIELDS) + 1
+    completeness_rate = populated_count / total_req_count
 
     # 2. Format Compliance Rate (Char Limits)
     format_checks_passed = 0

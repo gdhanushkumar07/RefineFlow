@@ -12,8 +12,14 @@ class ClassificationResult(BaseModel):
     top_candidates: List[str] = Field(default_factory=list, description="Top retrieved candidate classpaths")
 
 
-# Master Taxonomy Classpaths Directory
+# Master Taxonomy Classpaths Directory (Fittings + Faucets)
 TAXONOMY_CATALOG = [
+    {
+        "dept": "PLUMBING", "class": "FAUCETS & SINK ACCESSORIES", "fine": "FAUCETS",
+        "classpath": "PLUMBING > FAUCETS & SINK ACCESSORIES > FAUCETS",
+        "primary_tokens": ["faucet", "lavatory faucet", "kitchen faucet", "pull-down faucet", "touchless faucet", "sink faucet"],
+        "secondary_tokens": ["spout", "aerator", "handle", "gpm", "deck mount"]
+    },
     {
         "dept": "PLUMBING", "class": "VALVES", "fine": "PIPE VALVES",
         "classpath": "PLUMBING > VALVES > PIPE VALVES",
@@ -74,7 +80,7 @@ def retrieve_candidate_classpaths(desc: str, k: int = 3) -> List[Tuple[Dict[str,
     Primary class tokens carry 3x weight over secondary material tokens.
     """
     if not desc:
-        return [(TAXONOMY_CATALOG[3], 1.0)]
+        return [(TAXONOMY_CATALOG[4], 1.0)]
 
     desc_lower = desc.lower()
     scored_candidates = []
@@ -98,11 +104,11 @@ def retrieve_candidate_classpaths(desc: str, k: int = 3) -> List[Tuple[Dict[str,
 
 def classify_fittings_product(desc: Optional[str], type_guess: Optional[str] = None) -> ClassificationResult:
     """
-    Stage 4 — Fittings & Taxonomy Classification Engine.
+    Stage 4 — Category Taxonomy Classification Engine.
     Executes Candidate Retrieval -> Constrained Selector -> Hard Validation.
     Reject any classpath that is not in VALID_CLASSPATH_SET.
     """
-    default_pipe_fittings = TAXONOMY_CATALOG[3]  # PIPE FITTINGS
+    default_pipe_fittings = TAXONOMY_CATALOG[4]  # PIPE FITTINGS
 
     if not desc:
         return ClassificationResult(

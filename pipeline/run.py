@@ -6,13 +6,12 @@ from pipeline.parse import parse_product_description, ParsedHints
 from pipeline.entity_resolution import EntityResolutionEngine, EntityMatchResult
 from pipeline.classify import classify_fittings_product, ClassificationResult
 from pipeline.evidence_retrieval import retrieve_manufacturer_evidence, EvidenceResult
-from pipeline.attribute_extraction import extract_fittings_attributes, ExtractedAttributeValue
+from pipeline.attribute_extraction import extract_category_attributes, ExtractedAttributeValue
 from pipeline.content_generate import generate_templated_content, GeneratedContent
 from pipeline.validate import validate_enriched_product, ValidationReport
 
 
 class EnrichedProductRecord(BaseModel):
-    # Core Metadata
     raw_row: Dict[str, Any]
     cleaned_row: CleanedRow
     parsed_hints: ParsedHints
@@ -22,8 +21,6 @@ class EnrichedProductRecord(BaseModel):
     extracted_attributes: Dict[str, ExtractedAttributeValue]
     generated_content: GeneratedContent
     validation: ValidationReport
-
-    # Delivery Format Compatible Flat Record
     flat_record: Dict[str, Any]
 
 
@@ -34,7 +31,7 @@ class ProductEnrichmentPipeline:
     def process_row(self, raw_row: Dict[str, Any]) -> EnrichedProductRecord:
         """
         Executes complete 9-stage Product Intelligence Enrichment Pipeline.
-        Returns full structured record and delivery-format flat dict.
+        Supports both Fittings and Faucets categories.
         """
         # Stage 1: Input Cleaner
         cleaned = clean_input_row(raw_row)
@@ -45,16 +42,22 @@ class ProductEnrichmentPipeline:
         # Stage 3: Entity Resolution
         entities = self.entity_engine.resolve_entities(raw_mfr=cleaned.part_manuf, raw_brand=cleaned.brand_candidate_raw)
 
-        # Stage 4: Fittings Classification
+        # Stage 4: Classification
         classification = classify_fittings_product(cleaned.part_desc, type_guess=hints.product_type_guess)
 
         # Stage 5: Manufacturer Evidence Retrieval (RAG)
         evidence = retrieve_manufacturer_evidence(entities.manufacturer_name, mpn=hints.mpn or cleaned.mfg_part_num)
 
-        # Stage 6 & Stage 7: LOV-Constrained Attribute Extraction & Deterministic Normalization
-        attributes = extract_fittings_attributes(cleaned.part_desc, hints)
+        # Stage 6 & Stage 7: Category LOV Extraction & Normalization
+        category = "Faucets" if "FAUCETS" in classification.classpath else "Fittings"
+        attributes = extract_category_attributes(cleaned.part_desc, hints, category=category)
 
         # Intermediate record for Content Generator
+        primary_type_attr = attributes.get("Fitting Type") or attributes.get("Faucet Type") or ExtractedAttributeValue(value="Product")
+        size_attr = attributes.get("Connection Size") or attributes.get("Flow Rate") or ExtractedAttributeValue()
+        material_attr = attributes.get("Material") or attributes.get("Finish / Color") or ExtractedAttributeValue()
+        conn_attr = attributes.get("Connection Type") or attributes.get("Mounting Type") or ExtractedAttributeValue()
+
         interim = {
             "MANUFACTURER_NAME": entities.manufacturer_name,
             "MANUFACTURER_CODE": entities.manufacturer_code,
@@ -62,11 +65,11 @@ class ProductEnrichmentPipeline:
             "BRAND_CODE": entities.brand_code,
             "MANUFACTURER_PART_NUMBER": hints.mpn or cleaned.mfg_part_num,
             "Classpath": classification.classpath,
-            "Fitting Type": attributes.get("Fitting Type", ExtractedAttributeValue()).value,
-            "Connection Type": attributes.get("Connection Type", ExtractedAttributeValue()).value,
-            "Connection Size": attributes.get("Connection Size", ExtractedAttributeValue()).formatted_value or attributes.get("Connection Size", ExtractedAttributeValue()).value,
-            "Material": attributes.get("Material", ExtractedAttributeValue()).value,
-            "Pressure Rating": attributes.get("Pressure Rating", ExtractedAttributeValue()).formatted_value or attributes.get("Pressure Rating", ExtractedAttributeValue()).value,
+            "Fitting Type": primary_type_attr.value,
+            "Connection Type": conn_attr.value,
+            "Connection Size": size_attr.formatted_value or size_attr.value,
+            "Material": material_attr.value,
+            "Pressure Rating": attributes.get("Pressure Rating", ExtractedAttributeValue()).formatted_value,
             "evidence_status": evidence.evidence_status,
             "mfr_match_score": entities.mfr_match_score,
             "brand_match_score": entities.brand_match_score,
@@ -75,9 +78,8 @@ class ProductEnrichmentPipeline:
         # Stage 8: Content Generator
         generated = generate_templated_content(interim)
 
-        # Assemble final flat record matching UniHack Delivery Format
+        # Assemble flat record
         flat_record = {
-            # Source inputs
             "Mfg_Part_Num": raw_row.get("Mfg_Part_Num"),
             "Part_Desc": raw_row.get("Part_Desc"),
             "E1_Brand": raw_row.get("E1_Brand"),
@@ -85,40 +87,33 @@ class ProductEnrichmentPipeline:
             "DIB_Brand": raw_row.get("DIB_Brand"),
             "Part_Manuf": raw_row.get("Part_Manuf"),
 
-            # Enriched Resolved Entities
             "MANUFACTURER_NAME": entities.manufacturer_name,
             "MANUFACTURER_CODE": entities.manufacturer_code,
             "BRAND_NAME": entities.brand_name,
             "BRAND_CODE": entities.brand_code,
             "MANUFACTURER_PART_NUMBER": hints.mpn or cleaned.mfg_part_num,
 
-            # Enriched Classification Taxonomy
             "Dept": classification.dept,
             "Class": classification.class_name,
             "Fine": classification.fine,
             "Classpath": classification.classpath,
 
-            # Enriched Descriptions & Titles
             "Product Name": generated.product_name,
             "INVOICE_DESC": generated.invoice_desc,
             "MOBILE_DESC": generated.mobile_desc,
             "SHORT_DESC": generated.short_desc,
             "LONG_DESC1": generated.long_desc1,
             "MARKETING_DESCRIPTION": generated.marketing_description,
-
-            # Extracted Core Attributes
-            "Fitting Type": attributes.get("Fitting Type", ExtractedAttributeValue()).value,
-            "Connection Type": attributes.get("Connection Type", ExtractedAttributeValue()).value,
-            "Connection Size": attributes.get("Connection Size", ExtractedAttributeValue()).formatted_value or attributes.get("Connection Size", ExtractedAttributeValue()).value,
-            "Material": attributes.get("Material", ExtractedAttributeValue()).value,
-            "Pressure Rating": attributes.get("Pressure Rating", ExtractedAttributeValue()).formatted_value or attributes.get("Pressure Rating", ExtractedAttributeValue()).value,
         }
 
-        # Stage 9: Validation & Quality Scoring Engine
-        attrs_meta = {k: v.dict() for k, v in attributes.items()}
+        # Dynamically attach extracted category attributes into flat_record
+        for k, v in attributes.items():
+            flat_record[k] = v.formatted_value or v.value
+
+        # Stage 9: Validation & Quality Scoring
+        attrs_meta = {k: v.model_dump() for k, v in attributes.items()}
         validation = validate_enriched_product(flat_record, attributes_meta=attrs_meta)
 
-        # Attach validation metadata to flat record
         flat_record["QUALITY_SCORE"] = validation.quality_score
         flat_record["ENRICHMENT_STATUS"] = validation.status
         flat_record["REVIEW_REASONS"] = "; ".join(validation.reasons)

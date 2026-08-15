@@ -1,10 +1,11 @@
 import os
 import sys
+import io
 import pandas as pd
 from typing import List, Dict, Any, Optional
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import HTMLResponse, FileResponse
+from fastapi.responses import HTMLResponse, FileResponse, StreamingResponse
 from pydantic import BaseModel, Field
 
 # Add project root to sys.path
@@ -29,6 +30,7 @@ app.add_middleware(
 
 pipeline = ProductEnrichmentPipeline()
 REVIEW_QUEUE_STORE: List[Dict[str, Any]] = []
+ENRICHED_HISTORY_STORE: List[Dict[str, Any]] = []
 
 
 class ProductInputRow(BaseModel):
@@ -60,7 +62,7 @@ def health_check():
     return {
         "status": "online",
         "service": "RefineFlow Industrial Product Intelligence System",
-        "primary_category": "Fittings",
+        "supported_categories": ["Fittings", "Faucets"],
         "version": "1.0.0",
     }
 
@@ -74,6 +76,8 @@ def enrich_single_product(row: ProductInputRow):
         raw_dict = row.model_dump()
         enriched: EnrichedProductRecord = pipeline.process_row(raw_dict)
         flat = enriched.flat_record
+
+        ENRICHED_HISTORY_STORE.append(flat)
 
         if enriched.validation.status == "HUMAN_REVIEW_REQUIRED":
             REVIEW_QUEUE_STORE.append(flat)
@@ -113,7 +117,9 @@ def enrich_batch_products(req: BatchEnrichRequest):
         enriched = pipeline.process_row(item.model_dump())
         flat = enriched.flat_record
 
+        ENRICHED_HISTORY_STORE.append(flat)
         scores.append(enriched.validation.quality_score)
+
         if enriched.validation.status == "VERIFIED":
             verified_count += 1
         else:
@@ -141,6 +147,34 @@ def get_review_queue(limit: int = Query(default=50, ge=1, le=200)):
         "queue_count": len(REVIEW_QUEUE_STORE),
         "items": REVIEW_QUEUE_STORE[:limit]
     }
+
+
+@app.get("/export/csv")
+def export_enriched_csv(max_rows: int = Query(default=200, ge=1, le=1000)):
+    """
+    Exports enriched catalog records in delivery format CSV.
+    """
+    input_file = os.path.join(os.path.dirname(__file__), "../data/raw/input.csv")
+    if not os.path.exists(input_file):
+        raise HTTPException(status_code=404, detail="Input CSV not found.")
+
+    df_in = pd.read_csv(input_file, low_memory=False).head(max_rows)
+    enriched_rows = []
+
+    for _, row in df_in.iterrows():
+        rec = pipeline.process_row(row.to_dict())
+        enriched_rows.append(rec.flat_record)
+
+    df_out = pd.DataFrame(enriched_rows)
+    stream = io.StringIO()
+    df_out.to_csv(stream, index=False)
+    stream.seek(0)
+
+    return StreamingResponse(
+        iter([stream.getvalue()]),
+        media_type="text/csv",
+        headers={"Content-Disposition": f"attachment; filename=RefineFlow_Enriched_Delivery_Format_{max_rows}_Rows.csv"}
+    )
 
 
 @app.get("/metrics")
