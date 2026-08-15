@@ -3,6 +3,10 @@ import json
 import re
 from typing import List, Optional, Dict, Any
 from pydantic import BaseModel, Field
+from dotenv import load_dotenv
+
+# Load environment variables from .env file if present
+load_dotenv()
 
 
 class ParsedHints(BaseModel):
@@ -109,7 +113,7 @@ def parse_product_description(part_desc: Optional[str], mfg_part_num: Optional[s
     """
     Stage 2 — Product Parser.
     Hybrid LLM + Heuristic Parser.
-    If OPENAI_API_KEY or LLM client is configured, calls LLM for hypothesis generation.
+    If OPENAI_API_KEY or LLM client is configured in .env, calls LLM for hypothesis generation.
     Otherwise uses deterministic heuristic extraction.
     """
     api_key = os.environ.get("OPENAI_API_KEY")

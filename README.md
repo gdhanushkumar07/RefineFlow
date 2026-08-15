@@ -48,6 +48,25 @@ RAW PRODUCT ROW
 
 ---
 
+## 🔑 Environment & API Keys
+
+RefineFlow operates **100% offline out-of-the-box** using deterministic heuristic engines, fuzzy entity matchers, and rule-based normalizers with **zero required external API keys**.
+
+Optional LLM API keys can be supplied in `.env` to enable LLM JSON Mode hypothesis parsing:
+
+```bash
+# Copy the provided sample environment file
+cp .env.example .env
+```
+
+`.env` configuration parameters:
+- `OPENAI_API_KEY`: (Optional) Enables OpenAI GPT-3.5/4 JSON mode parsing in Stage 2.
+- `GEMINI_API_KEY`: (Optional) Enables Google Gemini API integration.
+- `ANTHROPIC_API_KEY`: (Optional) Enables Claude API integration.
+- `PORT`: (Default `8000`) FastAPI server port.
+
+---
+
 ## 📊 Empirical Benchmarks
 
 ### 1. Ground-Truth 200-Row Evaluation (`eval/metrics_report.md`)
@@ -100,6 +119,7 @@ RefineFlow/
 ├── ui/
 │   └── index.html               # RefineFlow Workbench UI
 ├── tests/                       # Complete unit test suite (8 test modules)
+├── .env.example                 # Sample environment configuration file
 ├── .gitignore
 ├── requirements.txt
 └── README.md
@@ -122,6 +142,9 @@ source .venv/bin/activate
 
 # Install dependencies
 pip install -r requirements.txt
+
+# (Optional) Copy sample env file
+cp .env.example .env
 ```
 
 ### 2. Run Test Suite
