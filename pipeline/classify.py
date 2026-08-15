@@ -1,0 +1,140 @@
+import re
+from typing import Optional, List, Dict, Tuple
+from pydantic import BaseModel, Field
+
+
+class ClassificationResult(BaseModel):
+    dept: str = Field(default="PLUMBING", description="Department level")
+    class_name: str = Field(default="FITTINGS", description="Class level")
+    fine: str = Field(default="PIPE FITTINGS", description="Fine level")
+    classpath: str = Field(default="PLUMBING > FITTINGS > PIPE FITTINGS", description="Full taxonomy path")
+    confidence: float = Field(default=1.0, description="Classification confidence (0 - 1)")
+    top_candidates: List[str] = Field(default_factory=list, description="Top retrieved candidate classpaths")
+
+
+# Master Taxonomy Classpaths Directory
+TAXONOMY_CATALOG = [
+    {
+        "dept": "PLUMBING", "class": "VALVES", "fine": "PIPE VALVES",
+        "classpath": "PLUMBING > VALVES > PIPE VALVES",
+        "primary_tokens": ["valve", "ball valve", "gate valve", "check valve", "butterfly valve", "relief valve"],
+        "secondary_tokens": ["brass valve", "stainless valve"]
+    },
+    {
+        "dept": "PLUMBING", "class": "FITTINGS", "fine": "COPPER FITTINGS",
+        "classpath": "PLUMBING > FITTINGS > COPPER FITTINGS",
+        "primary_tokens": ["copper", "wrot", "sweat", "copper fitting", "wrot copper", "solder elbow"],
+        "secondary_tokens": ["solder", "c x c"]
+    },
+    {
+        "dept": "PLUMBING", "class": "FITTINGS", "fine": "BRASS FITTINGS",
+        "classpath": "PLUMBING > FITTINGS > BRASS FITTINGS",
+        "primary_tokens": ["brass fitting", "bronze fitting", "yellow brass"],
+        "secondary_tokens": ["brass", "bronze"]
+    },
+    {
+        "dept": "PLUMBING", "class": "FITTINGS", "fine": "PIPE FITTINGS",
+        "classpath": "PLUMBING > FITTINGS > PIPE FITTINGS",
+        "primary_tokens": ["pipe fitting", "fitting", "elbow", "tee", "nipple", "coupling", "adapter", "bushing", "union", "cross", "reducer"],
+        "secondary_tokens": ["pipe"]
+    },
+    {
+        "dept": "PLUMBING", "class": "FITTINGS", "fine": "TUBE FITTINGS",
+        "classpath": "PLUMBING > FITTINGS > TUBE FITTINGS",
+        "primary_tokens": ["tube fitting", "tubing fitting", "compression fitting"],
+        "secondary_tokens": ["tube", "tubing", "compression", "flare", "push-to-connect"]
+    },
+    {
+        "dept": "PLUMBING", "class": "FITTINGS", "fine": "HOSE FITTINGS",
+        "classpath": "PLUMBING > FITTINGS > HOSE FITTINGS",
+        "primary_tokens": ["hose fitting", "barb fitting", "camlock"],
+        "secondary_tokens": ["hose", "barb", "quick disconnect"]
+    },
+    {
+        "dept": "PLUMBING", "class": "FITTINGS", "fine": "PLASTIC FITTINGS",
+        "classpath": "PLUMBING > FITTINGS > PLASTIC FITTINGS",
+        "primary_tokens": ["plastic fitting", "pvc fitting", "cpvc fitting"],
+        "secondary_tokens": ["pvc", "cpvc", "abs", "polypropylene", "pex"]
+    },
+    {
+        "dept": "ELECTRICAL", "class": "FITTINGS", "fine": "CONDUIT FITTINGS",
+        "classpath": "ELECTRICAL > FITTINGS > CONDUIT FITTINGS",
+        "primary_tokens": ["conduit fitting", "electrical fitting"],
+        "secondary_tokens": ["conduit", "emt", "rigid", "electrical", "box connector"]
+    },
+]
+
+# Set of all valid classpaths for hard rejection validation
+VALID_CLASSPATH_SET = {item["classpath"] for item in TAXONOMY_CATALOG}
+
+
+def retrieve_candidate_classpaths(desc: str, k: int = 3) -> List[Tuple[Dict[str, str], float]]:
+    """
+    Retrieves top-k matching taxonomy dicts with weighted scoring.
+    Primary class tokens carry 3x weight over secondary material tokens.
+    """
+    if not desc:
+        return [(TAXONOMY_CATALOG[3], 1.0)]
+
+    desc_lower = desc.lower()
+    scored_candidates = []
+
+    for item in TAXONOMY_CATALOG:
+        score = 0.0
+        for p_tok in item["primary_tokens"]:
+            if re.search(r"\b" + re.escape(p_tok) + r"\b", desc_lower):
+                score += 3.0
+
+        for s_tok in item["secondary_tokens"]:
+            if re.search(r"\b" + re.escape(s_tok) + r"\b", desc_lower):
+                score += 1.0
+
+        scored_candidates.append((item, score))
+
+    # Sort descending by score
+    scored_candidates.sort(key=lambda x: x[1], reverse=True)
+    return scored_candidates[:k]
+
+
+def classify_fittings_product(desc: Optional[str], type_guess: Optional[str] = None) -> ClassificationResult:
+    """
+    Stage 4 — Fittings & Taxonomy Classification Engine.
+    Executes Candidate Retrieval -> Constrained Selector -> Hard Validation.
+    Reject any classpath that is not in VALID_CLASSPATH_SET.
+    """
+    default_pipe_fittings = TAXONOMY_CATALOG[3]  # PIPE FITTINGS
+
+    if not desc:
+        return ClassificationResult(
+            dept=default_pipe_fittings["dept"],
+            class_name=default_pipe_fittings["class"],
+            fine=default_pipe_fittings["fine"],
+            classpath=default_pipe_fittings["classpath"],
+            confidence=1.0,
+            top_candidates=[default_pipe_fittings["classpath"]]
+        )
+
+    # 1. Retrieve Candidate Classpaths (Retrieve -> Select)
+    candidates = retrieve_candidate_classpaths(desc, k=3)
+    top_candidates_paths = [c[0]["classpath"] for c in candidates]
+
+    best_item, best_score = candidates[0]
+
+    # If top match score is 0, fall back to default PIPE FITTINGS
+    if best_score == 0.0:
+        best_item = default_pipe_fittings
+        confidence = 0.85
+    else:
+        confidence = min(0.98, 0.70 + (best_score / 10.0) * 0.3)
+
+    # 2. Hard Constraint Validation: Ensure selection is in master valid taxonomy set
+    assert best_item["classpath"] in VALID_CLASSPATH_SET, f"Invalid classpath rejected: {best_item['classpath']}"
+
+    return ClassificationResult(
+        dept=best_item["dept"],
+        class_name=best_item["class"],
+        fine=best_item["fine"],
+        classpath=best_item["classpath"],
+        confidence=round(confidence, 2),
+        top_candidates=top_candidates_paths
+    )
