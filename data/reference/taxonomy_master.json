@@ -1,0 +1,297 @@
+[
+  {
+    "dept": "PLUMBING",
+    "class": "FAUCETS & SINK ACCESSORIES",
+    "fine": "FAUCETS",
+    "classpath": "PLUMBING > FAUCETS & SINK ACCESSORIES > FAUCETS",
+    "primary_tokens": [
+      "faucet",
+      "lavatory faucet",
+      "kitchen faucet",
+      "pull-down faucet",
+      "touchless faucet",
+      "sink faucet",
+      "pre-rinse"
+    ],
+    "secondary_tokens": [
+      "spout",
+      "aerator",
+      "handle",
+      "gpm",
+      "deck mount",
+      "single-hole",
+      "centerset",
+      "widespread"
+    ]
+  },
+  {
+    "dept": "PLUMBING",
+    "class": "VALVES",
+    "fine": "PIPE VALVES",
+    "classpath": "PLUMBING > VALVES > PIPE VALVES",
+    "primary_tokens": [
+      "valve",
+      "ball valve",
+      "gate valve",
+      "check valve",
+      "butterfly valve",
+      "relief valve",
+      "globe valve",
+      "stop valve"
+    ],
+    "secondary_tokens": [
+      "brass valve",
+      "stainless valve",
+      "shut-off"
+    ]
+  },
+  {
+    "dept": "PLUMBING",
+    "class": "FITTINGS",
+    "fine": "COPPER FITTINGS",
+    "classpath": "PLUMBING > FITTINGS > COPPER FITTINGS",
+    "primary_tokens": [
+      "copper",
+      "wrot",
+      "sweat",
+      "copper fitting",
+      "wrot copper",
+      "solder elbow",
+      "copper elbow",
+      "copper tee",
+      "c x c"
+    ],
+    "secondary_tokens": [
+      "solder",
+      "cxc",
+      "lead-free copper"
+    ]
+  },
+  {
+    "dept": "PLUMBING",
+    "class": "FITTINGS",
+    "fine": "BRASS FITTINGS",
+    "classpath": "PLUMBING > FITTINGS > BRASS FITTINGS",
+    "primary_tokens": [
+      "brass fitting",
+      "bronze fitting",
+      "yellow brass",
+      "red brass",
+      "brass nipple",
+      "brass elbow",
+      "brass adapter",
+      "brass bushing"
+    ],
+    "secondary_tokens": [
+      "brass",
+      "bronze",
+      "lead-free brass"
+    ]
+  },
+  {
+    "dept": "PLUMBING",
+    "class": "FITTINGS",
+    "fine": "PIPE FITTINGS",
+    "classpath": "PLUMBING > FITTINGS > PIPE FITTINGS",
+    "primary_tokens": [
+      "pipe fitting",
+      "fitting",
+      "elbow",
+      "tee",
+      "nipple",
+      "coupling",
+      "adapter",
+      "bushing",
+      "union",
+      "cross",
+      "reducer",
+      "malleable",
+      "cast iron",
+      "black pipe",
+      "galvanized fitting",
+      "street elbow",
+      "reducing tee"
+    ],
+    "secondary_tokens": [
+      "pipe",
+      "iron",
+      "steel",
+      "150 lb",
+      "300 lb",
+      "threaded"
+    ]
+  },
+  {
+    "dept": "PLUMBING",
+    "class": "FITTINGS",
+    "fine": "TUBE FITTINGS",
+    "classpath": "PLUMBING > FITTINGS > TUBE FITTINGS",
+    "primary_tokens": [
+      "tube fitting",
+      "tubing fitting",
+      "compression fitting",
+      "push-to-connect",
+      "sharkbite",
+      "propress",
+      "viega fitting"
+    ],
+    "secondary_tokens": [
+      "tube",
+      "tubing",
+      "compression",
+      "flare",
+      "ferrule"
+    ]
+  },
+  {
+    "dept": "PLUMBING",
+    "class": "FITTINGS",
+    "fine": "HOSE FITTINGS",
+    "classpath": "PLUMBING > FITTINGS > HOSE FITTINGS",
+    "primary_tokens": [
+      "hose fitting",
+      "barb fitting",
+      "camlock",
+      "hose barb",
+      "quick disconnect"
+    ],
+    "secondary_tokens": [
+      "hose",
+      "barb",
+      "swivel"
+    ]
+  },
+  {
+    "dept": "PLUMBING",
+    "class": "FITTINGS",
+    "fine": "PLASTIC FITTINGS",
+    "classpath": "PLUMBING > FITTINGS > PLASTIC FITTINGS",
+    "primary_tokens": [
+      "plastic fitting",
+      "pvc fitting",
+      "cpvc fitting",
+      "pvc elbow",
+      "pvc tee",
+      "cpvc elbow",
+      "abs fitting",
+      "pex fitting"
+    ],
+    "secondary_tokens": [
+      "pvc",
+      "cpvc",
+      "abs",
+      "polypropylene",
+      "pex",
+      "sch 40",
+      "sch 80"
+    ]
+  },
+  {
+    "dept": "ELECTRICAL",
+    "class": "FITTINGS",
+    "fine": "CONDUIT FITTINGS",
+    "classpath": "ELECTRICAL > FITTINGS > CONDUIT FITTINGS",
+    "primary_tokens": [
+      "conduit fitting",
+      "electrical fitting",
+      "emt fitting",
+      "rigid fitting",
+      "conduit connector",
+      "conduit coupling"
+    ],
+    "secondary_tokens": [
+      "conduit",
+      "emt",
+      "rigid",
+      "electrical",
+      "box connector",
+      "locknut"
+    ]
+  },
+  {
+    "dept": "ELECTRICAL",
+    "class": "LAMPS & BULBS",
+    "fine": "LED LAMPS",
+    "classpath": "ELECTRICAL > LAMPS & BULBS > LED LAMPS",
+    "primary_tokens": [
+      "lamp",
+      "bulb",
+      "led lamp",
+      "led bulb",
+      "fluorescent",
+      "light bulb",
+      "lumens",
+      "watt"
+    ],
+    "secondary_tokens": [
+      "lighting",
+      "base",
+      "cct",
+      "kelvin",
+      "cri"
+    ]
+  },
+  {
+    "dept": "TOOLS & HARDWARE",
+    "class": "ABRASIVES",
+    "fine": "SANDING & GRINDING",
+    "classpath": "TOOLS & HARDWARE > ABRASIVES > SANDING & GRINDING",
+    "primary_tokens": [
+      "sanding belt",
+      "disc",
+      "abrasive",
+      "grit",
+      "sandpaper",
+      "cut-off disc",
+      "grinding wheel",
+      "abranet",
+      "hiolit",
+      "stikit"
+    ],
+    "secondary_tokens": [
+      "sander",
+      "blade",
+      "diablo",
+      "mirka",
+      "3m"
+    ]
+  },
+  {
+    "dept": "BUILDING MATERIALS",
+    "class": "DECKING & RAILING",
+    "fine": "COMPOSITE DECKING",
+    "classpath": "BUILDING MATERIALS > DECKING & RAILING > COMPOSITE DECKING",
+    "primary_tokens": [
+      "decking",
+      "deck board",
+      "railing",
+      "fascia",
+      "composite decking",
+      "trex",
+      "timbertech"
+    ],
+    "secondary_tokens": [
+      "plank",
+      "board",
+      "grooved deck",
+      "square edge"
+    ]
+  },
+  {
+    "dept": "APPLIANCES",
+    "class": "MAJOR APPLIANCES",
+    "fine": "DISHWASHERS",
+    "classpath": "APPLIANCES > MAJOR APPLIANCES > DISHWASHERS",
+    "primary_tokens": [
+      "dishwasher",
+      "built-in dishwasher",
+      "portable dishwasher"
+    ],
+    "secondary_tokens": [
+      "cycles",
+      "dba",
+      "racks",
+      "stainless tub"
+    ]
+  }
+]

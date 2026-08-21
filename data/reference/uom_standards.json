@@ -1,0 +1,176 @@
+{
+  "in": {
+    "canonical": "in",
+    "category": "Length",
+    "aliases": [
+      "in",
+      "inch",
+      "inches",
+      "\"",
+      "''",
+      "in.",
+      "inch."
+    ]
+  },
+  "ft": {
+    "canonical": "ft",
+    "category": "Length",
+    "aliases": [
+      "ft",
+      "foot",
+      "feet",
+      "'",
+      "ft."
+    ]
+  },
+  "mm": {
+    "canonical": "mm",
+    "category": "Length",
+    "aliases": [
+      "mm",
+      "millimeter",
+      "millimeters",
+      "mm."
+    ]
+  },
+  "cm": {
+    "canonical": "cm",
+    "category": "Length",
+    "aliases": [
+      "cm",
+      "centimeter",
+      "centimeters",
+      "cm."
+    ]
+  },
+  "m": {
+    "canonical": "m",
+    "category": "Length",
+    "aliases": [
+      "m",
+      "meter",
+      "meters",
+      "m."
+    ]
+  },
+  "lb": {
+    "canonical": "lb",
+    "category": "Weight",
+    "aliases": [
+      "lb",
+      "lbs",
+      "pound",
+      "pounds",
+      "#",
+      "lb.",
+      "lbs."
+    ]
+  },
+  "oz": {
+    "canonical": "oz",
+    "category": "Weight",
+    "aliases": [
+      "oz",
+      "ounce",
+      "ounces",
+      "oz."
+    ]
+  },
+  "kg": {
+    "canonical": "kg",
+    "category": "Weight",
+    "aliases": [
+      "kg",
+      "kilogram",
+      "kilograms",
+      "kg."
+    ]
+  },
+  "g": {
+    "canonical": "g",
+    "category": "Weight",
+    "aliases": [
+      "g",
+      "gram",
+      "grams",
+      "g."
+    ]
+  },
+  "psi": {
+    "canonical": "psi",
+    "category": "Pressure",
+    "aliases": [
+      "psi",
+      "lb/sq in",
+      "psi.",
+      "lbs/sq in"
+    ]
+  },
+  "bar": {
+    "canonical": "bar",
+    "category": "Pressure",
+    "aliases": [
+      "bar",
+      "bars"
+    ]
+  },
+  "gpm": {
+    "canonical": "gpm",
+    "category": "Flow",
+    "aliases": [
+      "gpm",
+      "gal/min",
+      "gallons per minute",
+      "gpm."
+    ]
+  },
+  "deg": {
+    "canonical": "deg",
+    "category": "Angle/Temp",
+    "aliases": [
+      "deg",
+      "degree",
+      "degrees",
+      "\u00b0",
+      "deg."
+    ]
+  },
+  "ea": {
+    "canonical": "ea",
+    "category": "Packaging",
+    "aliases": [
+      "ea",
+      "each",
+      "ea."
+    ]
+  },
+  "pk": {
+    "canonical": "pk",
+    "category": "Packaging",
+    "aliases": [
+      "pk",
+      "pack",
+      "pkg",
+      "package",
+      "pk."
+    ]
+  },
+  "ct": {
+    "canonical": "ct",
+    "category": "Packaging",
+    "aliases": [
+      "ct",
+      "count",
+      "ct."
+    ]
+  },
+  "bx": {
+    "canonical": "bx",
+    "category": "Packaging",
+    "aliases": [
+      "bx",
+      "box",
+      "bx."
+    ]
+  }
+}

@@ -1,7 +1,18 @@
+import os
+import json
 import re
 from typing import Optional, Dict, Any, List, Tuple
 from pydantic import BaseModel, Field
 from rapidfuzz import fuzz, process
+
+
+class ResolvedEntity(BaseModel):
+    input_value: Optional[str] = Field(default=None, description="Raw input string")
+    canonical_value: Optional[str] = Field(default=None, description="Resolved canonical name")
+    code: Optional[str] = Field(default=None, description="Resolved code/identifier")
+    match_method: str = Field(default="none", description="Method: exact|normalized|fuzzy|semantic|llm|heuristic_cleaned|none")
+    confidence: float = Field(default=0.0, description="Confidence score between 0.0 and 1.0")
+    human_review_required: bool = Field(default=False, description="Flag indicating human review is needed")
 
 
 class EntityMatchResult(BaseModel):
@@ -13,6 +24,8 @@ class EntityMatchResult(BaseModel):
     mfr_match_score: float = Field(default=0.0, description="Manufacturer match score (0-100)")
     brand_match_method: str = Field(default="unmatched", description="Method used to resolve brand")
     brand_match_score: float = Field(default=0.0, description="Brand match score (0-100)")
+    manufacturer: Optional[ResolvedEntity] = Field(default=None, description="Explainable manufacturer entity")
+    brand: Optional[ResolvedEntity] = Field(default=None, description="Explainable brand entity")
 
 
 # Legal and corporate suffixes to strip during normalization
@@ -57,99 +70,257 @@ def extract_code_from_parentheses(text: str) -> Tuple[Optional[str], Optional[st
 
 
 class EntityResolutionEngine:
-    def __init__(self, master_mfrs: Optional[List[Dict[str, str]]] = None, master_brands: Optional[List[Dict[str, str]]] = None):
+    def __init__(self, master_mfrs: Optional[List[Dict[str, Any]]] = None, master_brands: Optional[List[Dict[str, Any]]] = None):
         """
-        master_mfrs: list of dicts with keys 'name', 'code'
-        master_brands: list of dicts with keys 'name', 'code'
+        Loads master manufacturer and brand data from reference directory if not explicitly provided.
         """
+        ref_dir = os.path.join(os.path.dirname(__file__), "../data/reference")
+
+        if master_mfrs is None:
+            mfr_path = os.path.join(ref_dir, "manufacturers_master.json")
+            if os.path.exists(mfr_path):
+                with open(mfr_path, "r", encoding="utf-8") as f:
+                    master_mfrs = json.load(f)
+            else:
+                master_mfrs = []
+
+        if master_brands is None:
+            brand_path = os.path.join(ref_dir, "brands_master.json")
+            if os.path.exists(brand_path):
+                with open(brand_path, "r", encoding="utf-8") as f:
+                    master_brands = json.load(f)
+            else:
+                master_brands = []
+
         self.master_mfrs = master_mfrs or []
         self.master_brands = master_brands or []
 
-        # Maps for quick lookup
-        self.mfr_exact_map = {m["name"].strip().lower(): m for m in self.master_mfrs if "name" in m}
-        self.brand_exact_map = {b["name"].strip().lower(): b for b in self.master_brands if "name" in b}
+        # Maps for quick exact lookup
+        self.mfr_exact_map: Dict[str, Dict[str, Any]] = {}
+        self.mfr_norm_map: Dict[str, Dict[str, Any]] = {}
 
-        self.mfr_norm_map = {normalize_entity_string(m["name"]): m for m in self.master_mfrs if "name" in m}
-        self.brand_norm_map = {normalize_entity_string(b["name"]): b for b in self.master_brands if "name" in b}
+        for m in self.master_mfrs:
+            name = m.get("canonical_name") or m.get("name") or ""
+            if name:
+                self.mfr_exact_map[name.strip().lower()] = m
+                norm_name = normalize_entity_string(name)
+                if norm_name:
+                    self.mfr_norm_map[norm_name] = m
 
-    def resolve_manufacturer(self, raw_mfr: Optional[str]) -> Tuple[Optional[str], Optional[str], str, float]:
-        if not raw_mfr:
-            return None, None, "none", 0.0
+            # Index aliases
+            for alias in m.get("aliases", []):
+                self.mfr_exact_map[alias.strip().lower()] = m
+                norm_al = normalize_entity_string(alias)
+                if norm_al:
+                    self.mfr_norm_map[norm_al] = m
 
-        # Step 1: Extract embedded code pattern e.g. "Freud Inc (2435)"
-        name_part, code_part = extract_code_from_parentheses(raw_mfr)
-        target_name = name_part or raw_mfr
+        self.brand_exact_map: Dict[str, Dict[str, Any]] = {}
+        self.brand_norm_map: Dict[str, Dict[str, Any]] = {}
 
-        # Step 2: Exact match against master directory
+        for b in self.master_brands:
+            b_name = b.get("canonical_name") or b.get("name") or ""
+            if b_name:
+                self.brand_exact_map[b_name.strip().lower()] = b
+                norm_b = normalize_entity_string(b_name)
+                if norm_b:
+                    self.brand_norm_map[norm_b] = b
+
+            for alias in b.get("aliases", []):
+                self.brand_exact_map[alias.strip().lower()] = b
+                norm_al = normalize_entity_string(alias)
+                if norm_al:
+                    self.brand_norm_map[norm_al] = b
+
+    def resolve_manufacturer(self, raw_mfr: Optional[str]) -> ResolvedEntity:
+        """
+        Executes 5-tier manufacturer resolution hierarchy:
+        1. Exact match vs Master Directory
+        2. Normalized exact match (casefold, legal suffix stripping)
+        3. Fuzzy match (RapidFuzz token_sort_ratio >= 85)
+        4. Heuristic / embedded code extraction
+        5. Flag HUMAN_REVIEW_REQUIRED when confidence < 0.60
+        """
+        if not raw_mfr or str(raw_mfr).strip() in ["-", "--", "None", "null"]:
+            return ResolvedEntity(
+                input_value=raw_mfr,
+                canonical_value=None,
+                code=None,
+                match_method="none",
+                confidence=0.0,
+                human_review_required=True
+            )
+
+        raw_str = str(raw_mfr).strip()
+        name_part, code_part = extract_code_from_parentheses(raw_str)
+        target_name = name_part or raw_str
+
+        # 1. Exact match against master directory
         lower_target = target_name.strip().lower()
         if lower_target in self.mfr_exact_map:
             matched = self.mfr_exact_map[lower_target]
-            return matched["name"], matched.get("code") or code_part, "exact", 100.0
+            c_name = matched.get("canonical_name") or matched.get("name")
+            c_code = matched.get("code") or code_part
+            return ResolvedEntity(
+                input_value=raw_str,
+                canonical_value=c_name,
+                code=c_code,
+                match_method="exact",
+                confidence=1.0,
+                human_review_required=False
+            )
 
-        # Step 3: Normalized string match
+        # 2. Normalized string match
         norm_target = normalize_entity_string(target_name)
         if norm_target and norm_target in self.mfr_norm_map:
             matched = self.mfr_norm_map[norm_target]
-            return matched["name"], matched.get("code") or code_part, "normalized", 95.0
+            c_name = matched.get("canonical_name") or matched.get("name")
+            c_code = matched.get("code") or code_part
+            return ResolvedEntity(
+                input_value=raw_str,
+                canonical_value=c_name,
+                code=c_code,
+                match_method="normalized",
+                confidence=0.95,
+                human_review_required=False
+            )
 
-        # Step 4: RapidFuzz token sort ratio against master list if available
+        # 3. Fuzzy match using RapidFuzz
         if self.master_mfrs:
-            master_names = [m["name"] for m in self.master_mfrs]
+            master_names = [m.get("canonical_name") or m.get("name") for m in self.master_mfrs if m.get("canonical_name") or m.get("name")]
             match_res = process.extractOne(target_name, master_names, scorer=fuzz.token_sort_ratio)
             if match_res and match_res[1] >= 85:
                 best_name, score, idx = match_res[0], match_res[1], match_res[2]
                 matched = self.master_mfrs[idx]
-                return matched["name"], matched.get("code") or code_part, "fuzzy", float(score)
+                c_name = matched.get("canonical_name") or matched.get("name") or best_name
+                c_code = matched.get("code") or code_part
+                conf = round(float(score) / 100.0, 2)
+                return ResolvedEntity(
+                    input_value=raw_str,
+                    canonical_value=c_name,
+                    code=c_code,
+                    match_method="fuzzy",
+                    confidence=conf,
+                    human_review_required=(conf < 0.80)
+                )
 
-        # Fallback: Return extracted clean name and code
+        # 4. Fallback: Clean legal suffixes and titlecase
         clean_name = re.sub(LEGAL_SUFFIXES_REGEX, "", target_name, flags=re.IGNORECASE).strip()
         clean_name = re.sub(r"\s+", " ", clean_name).title()
-        return clean_name, code_part, "heuristic_cleaned", 75.0 if code_part else 60.0
+        conf = 0.75 if code_part else 0.55
+        return ResolvedEntity(
+            input_value=raw_str,
+            canonical_value=clean_name,
+            code=code_part,
+            match_method="heuristic_cleaned",
+            confidence=conf,
+            human_review_required=(conf < 0.60)
+        )
 
-    def resolve_brand(self, raw_brand: Optional[str], resolved_mfr_name: Optional[str] = None) -> Tuple[Optional[str], Optional[str], str, float]:
-        if not raw_brand:
-            if resolved_mfr_name:
-                # Default brand to resolved manufacturer if brand is missing
-                return resolved_mfr_name, None, "mfr_fallback", 50.0
-            return None, None, "none", 0.0
+    def resolve_brand(self, raw_brand: Optional[str], resolved_mfr: Optional[ResolvedEntity] = None) -> ResolvedEntity:
+        """
+        Executes 5-tier brand resolution hierarchy:
+        1. Exact match vs Brand Master
+        2. Normalized match
+        3. Fuzzy match (RapidFuzz)
+        4. Manufacturer correlation fallback
+        5. Flag HUMAN_REVIEW_REQUIRED when confidence < 0.60
+        """
+        if not raw_brand or str(raw_brand).strip() in ["-", "--", "None", "null", "-- Unbranded --", "-- No Unilog Brand --", "-- No DIB Brand --"]:
+            if resolved_mfr and resolved_mfr.canonical_value:
+                # Default brand to manufacturer name
+                return ResolvedEntity(
+                    input_value=raw_brand,
+                    canonical_value=resolved_mfr.canonical_value,
+                    code=resolved_mfr.code,
+                    match_method="mfr_fallback",
+                    confidence=0.60,
+                    human_review_required=False
+                )
+            return ResolvedEntity(
+                input_value=raw_brand,
+                canonical_value=None,
+                code=None,
+                match_method="none",
+                confidence=0.0,
+                human_review_required=True
+            )
 
-        # Step 1: Exact match
-        lower_target = raw_brand.strip().lower()
+        raw_str = str(raw_brand).strip()
+
+        # 1. Exact match
+        lower_target = raw_str.lower()
         if lower_target in self.brand_exact_map:
             matched = self.brand_exact_map[lower_target]
-            return matched["name"], matched.get("code"), "exact", 100.0
+            c_name = matched.get("canonical_name") or matched.get("name")
+            c_code = matched.get("code")
+            return ResolvedEntity(
+                input_value=raw_str,
+                canonical_value=c_name,
+                code=c_code,
+                match_method="exact",
+                confidence=1.0,
+                human_review_required=False
+            )
 
-        # Step 2: Normalized match
-        norm_target = normalize_entity_string(raw_brand)
+        # 2. Normalized match
+        norm_target = normalize_entity_string(raw_str)
         if norm_target and norm_target in self.brand_norm_map:
             matched = self.brand_norm_map[norm_target]
-            return matched["name"], matched.get("code"), "normalized", 95.0
+            c_name = matched.get("canonical_name") or matched.get("name")
+            c_code = matched.get("code")
+            return ResolvedEntity(
+                input_value=raw_str,
+                canonical_value=c_name,
+                code=c_code,
+                match_method="normalized",
+                confidence=0.95,
+                human_review_required=False
+            )
 
-        # Step 3: RapidFuzz matching if master brands exist
+        # 3. Fuzzy match
         if self.master_brands:
-            master_names = [b["name"] for b in self.master_brands]
-            match_res = process.extractOne(raw_brand, master_names, scorer=fuzz.token_sort_ratio)
+            master_names = [b.get("canonical_name") or b.get("name") for b in self.master_brands if b.get("canonical_name") or b.get("name")]
+            match_res = process.extractOne(raw_str, master_names, scorer=fuzz.token_sort_ratio)
             if match_res and match_res[1] >= 85:
                 best_name, score, idx = match_res[0], match_res[1], match_res[2]
                 matched = self.master_brands[idx]
-                return matched["name"], matched.get("code"), "fuzzy", float(score)
+                c_name = matched.get("canonical_name") or matched.get("name") or best_name
+                c_code = matched.get("code")
+                conf = round(float(score) / 100.0, 2)
+                return ResolvedEntity(
+                    input_value=raw_str,
+                    canonical_value=c_name,
+                    code=c_code,
+                    match_method="fuzzy",
+                    confidence=conf,
+                    human_review_required=(conf < 0.80)
+                )
 
-        # Fallback: Strip trademark symbols and titlecase
-        clean_brand = re.sub(TRADEMARK_SYMBOLS_REGEX, "", raw_brand).strip()
+        # 4. Fallback: Clean trademark symbols and titlecase
+        clean_brand = re.sub(TRADEMARK_SYMBOLS_REGEX, "", raw_str).strip()
         clean_brand = re.sub(r"\s+", " ", clean_brand).title()
-        return clean_brand, None, "heuristic_cleaned", 70.0
+        return ResolvedEntity(
+            input_value=raw_str,
+            canonical_value=clean_brand,
+            code=None,
+            match_method="heuristic_cleaned",
+            confidence=0.70,
+            human_review_required=False
+        )
 
     def resolve_entities(self, raw_mfr: Optional[str], raw_brand: Optional[str]) -> EntityMatchResult:
-        mfr_name, mfr_code, mfr_method, mfr_score = self.resolve_manufacturer(raw_mfr)
-        brand_name, brand_code, brand_method, brand_score = self.resolve_brand(raw_brand, resolved_mfr_name=mfr_name)
+        mfr_entity = self.resolve_manufacturer(raw_mfr)
+        brand_entity = self.resolve_brand(raw_brand, resolved_mfr=mfr_entity)
 
         return EntityMatchResult(
-            manufacturer_name=mfr_name,
-            manufacturer_code=mfr_code,
-            brand_name=brand_name,
-            brand_code=brand_code,
-            mfr_match_method=mfr_method,
-            mfr_match_score=mfr_score,
-            brand_match_method=brand_method,
-            brand_match_score=brand_score,
+            manufacturer_name=mfr_entity.canonical_value,
+            manufacturer_code=mfr_entity.code,
+            brand_name=brand_entity.canonical_value,
+            brand_code=brand_entity.code,
+            mfr_match_method=mfr_entity.match_method,
+            mfr_match_score=round(mfr_entity.confidence * 100.0, 1),
+            brand_match_method=brand_entity.match_method,
+            brand_match_score=round(brand_entity.confidence * 100.0, 1),
+            manufacturer=mfr_entity,
+            brand=brand_entity,
         )

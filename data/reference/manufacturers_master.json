@@ -1,0 +1,1072 @@
+[
+  {
+    "canonical_name": "Phillips Lighting",
+    "code": "5831",
+    "raw_input": "Phillips Lighting (5831)",
+    "domain": "https://www.phillipslighting.com",
+    "count_in_input": 111,
+    "aliases": [
+      "Phillips Lighting (5831)",
+      "Phillips Lighting",
+      "PHILLIPS LIGHTING",
+      "phillips lighting"
+    ]
+  },
+  {
+    "canonical_name": "Milwaukee Accessory",
+    "code": "4031",
+    "raw_input": "Milwaukee Accessory (4031)",
+    "domain": "https://www.milwaukeetool.com",
+    "count_in_input": 108,
+    "aliases": [
+      "Milwaukee Accessory (4031)",
+      "Milwaukee Accessory",
+      "MILWAUKEE ACCESSORY",
+      "milwaukee accessory"
+    ]
+  },
+  {
+    "canonical_name": "Boise Cascade Building Materials",
+    "code": "BOICA",
+    "raw_input": "Boise Cascade Building Materials (BOICA)",
+    "domain": "https://www.bc.com",
+    "count_in_input": 85,
+    "aliases": [
+      "Boise Cascade Building Materials (BOICA)",
+      "Boise Cascade Building Materials",
+      "BOISE CASCADE BUILDING MATERIALS",
+      "boise cascade building materials"
+    ]
+  },
+  {
+    "canonical_name": "Appliance Dealers Cooperative",
+    "code": "APPDE",
+    "raw_input": "Appliance Dealers Cooperative (APPDE)",
+    "domain": "https://www.appde.com",
+    "count_in_input": 84,
+    "aliases": [
+      "Appliance Dealers Cooperative (APPDE)",
+      "Appliance Dealers Cooperative",
+      "APPLIANCE DEALERS COOPERATIVE",
+      "appliance dealers cooperative"
+    ]
+  },
+  {
+    "canonical_name": "Kichler Lighting",
+    "code": "KICLI",
+    "raw_input": "Kichler Lighting (KICLI)",
+    "domain": "https://www.kichler.com",
+    "count_in_input": 56,
+    "aliases": [
+      "Kichler Lighting (KICLI)",
+      "Kichler Lighting",
+      "KICHLER LIGHTING",
+      "kichler lighting"
+    ]
+  },
+  {
+    "canonical_name": "Parksite",
+    "code": "6151",
+    "raw_input": "Parksite (6151)",
+    "domain": "https://www.parksite.com",
+    "count_in_input": 55,
+    "aliases": [
+      "Parksite (6151)",
+      "Parksite",
+      "PARKSITE",
+      "parksite"
+    ]
+  },
+  {
+    "canonical_name": "Black & Decker/dewlt",
+    "code": "2585",
+    "raw_input": "Black & Decker/dewlt (2585)",
+    "domain": "https://www.blackanddecker.com",
+    "count_in_input": 55,
+    "aliases": [
+      "Black & Decker/dewlt (2585)",
+      "Black & Decker/dewlt",
+      "BLACK & DECKER/DEWLT",
+      "black & decker/dewlt"
+    ]
+  },
+  {
+    "canonical_name": "Freud Inc",
+    "code": "2435",
+    "raw_input": "Freud Inc (2435)",
+    "domain": "https://www.freudtools.com",
+    "count_in_input": 46,
+    "aliases": [
+      "Freud Inc (2435)",
+      "Freud Inc",
+      "FREUD INC",
+      "freud inc"
+    ]
+  },
+  {
+    "canonical_name": "U S Lumber",
+    "code": "3073",
+    "raw_input": "U S Lumber (3073)",
+    "domain": "https://www.uslumber.com",
+    "count_in_input": 43,
+    "aliases": [
+      "U S Lumber (3073)",
+      "U S Lumber",
+      "U S LUMBER",
+      "u s lumber"
+    ]
+  },
+  {
+    "canonical_name": "Satco Prod Inc",
+    "code": "5573",
+    "raw_input": "Satco Prod Inc (5573)",
+    "domain": "https://www.satcoprodinc.com",
+    "count_in_input": 41,
+    "aliases": [
+      "Satco Prod Inc (5573)",
+      "Satco Prod Inc",
+      "SATCO PROD INC",
+      "satco prod inc"
+    ]
+  },
+  {
+    "canonical_name": "Makita Usa Inc",
+    "code": "5142",
+    "raw_input": "Makita Usa Inc (5142)",
+    "domain": "https://www.makitausainc.com",
+    "count_in_input": 23,
+    "aliases": [
+      "Makita Usa Inc (5142)",
+      "Makita Usa Inc",
+      "MAKITA USA INC",
+      "makita usa inc"
+    ]
+  },
+  {
+    "canonical_name": "Southwire/g Turner",
+    "code": "6603",
+    "raw_input": "Southwire/g Turner (6603)",
+    "domain": "https://www.southwire.com",
+    "count_in_input": 19,
+    "aliases": [
+      "Southwire/g Turner (6603)",
+      "Southwire/g Turner",
+      "SOUTHWIRE/G TURNER",
+      "southwire/g turner"
+    ]
+  },
+  {
+    "canonical_name": "Leviton Mfg Co",
+    "code": "4927",
+    "raw_input": "Leviton Mfg Co (4927)",
+    "domain": "https://www.leviton.com",
+    "count_in_input": 17,
+    "aliases": [
+      "Leviton Mfg Co (4927)",
+      "Leviton Mfg Co",
+      "LEVITON MFG CO",
+      "leviton mfg co"
+    ]
+  },
+  {
+    "canonical_name": "Festool USA",
+    "code": "FESTO",
+    "raw_input": "Festool USA (FESTO)",
+    "domain": "https://www.festoolusa.com",
+    "count_in_input": 16,
+    "aliases": [
+      "Festool USA (FESTO)",
+      "Festool USA",
+      "FESTOOL USA",
+      "festool usa"
+    ]
+  },
+  {
+    "canonical_name": "Tech Gear 5.7 Inc",
+    "code": "TECGE",
+    "raw_input": "Tech Gear 5.7 Inc (TECGE)",
+    "domain": "https://www.techgear57inc.com",
+    "count_in_input": 11,
+    "aliases": [
+      "Tech Gear 5.7 Inc (TECGE)",
+      "Tech Gear 5.7 Inc",
+      "TECH GEAR 5.7 INC",
+      "tech gear 5.7 inc"
+    ]
+  },
+  {
+    "canonical_name": "Kreg Tool Company",
+    "code": "KRETO",
+    "raw_input": "Kreg Tool Company (KRETO)",
+    "domain": "https://www.kregtoolcompany.com",
+    "count_in_input": 11,
+    "aliases": [
+      "Kreg Tool Company (KRETO)",
+      "Kreg Tool Company",
+      "KREG TOOL COMPANY",
+      "kreg tool company"
+    ]
+  },
+  {
+    "canonical_name": "Edge Eyewear Inc",
+    "code": "EDGSA",
+    "raw_input": "Edge Eyewear Inc (EDGSA)",
+    "domain": "https://www.edgeeyewearinc.com",
+    "count_in_input": 10,
+    "aliases": [
+      "Edge Eyewear Inc (EDGSA)",
+      "Edge Eyewear Inc",
+      "EDGE EYEWEAR INC",
+      "edge eyewear inc"
+    ]
+  },
+  {
+    "canonical_name": "U S Tape Company",
+    "code": "6694",
+    "raw_input": "U S Tape Company (6694)",
+    "domain": "https://www.ustapecompany.com",
+    "count_in_input": 10,
+    "aliases": [
+      "U S Tape Company (6694)",
+      "U S Tape Company",
+      "U S TAPE COMPANY",
+      "u s tape company"
+    ]
+  },
+  {
+    "canonical_name": "Mirka Abrasives Inc",
+    "code": "MIRUS",
+    "raw_input": "Mirka Abrasives Inc (MIRUS)",
+    "domain": "https://www.mirka.com",
+    "count_in_input": 9,
+    "aliases": [
+      "Mirka Abrasives Inc (MIRUS)",
+      "Mirka Abrasives Inc",
+      "MIRKA ABRASIVES INC",
+      "mirka abrasives inc"
+    ]
+  },
+  {
+    "canonical_name": "Palmer Donavin Mfg Company",
+    "code": "PALDO",
+    "raw_input": "Palmer Donavin Mfg Company (PALDO)",
+    "domain": "https://www.palmerdonavinmfgcompany.com",
+    "count_in_input": 9,
+    "aliases": [
+      "Palmer Donavin Mfg Company (PALDO)",
+      "Palmer Donavin Mfg Company",
+      "PALMER DONAVIN MFG COMPANY",
+      "palmer donavin mfg company"
+    ]
+  },
+  {
+    "canonical_name": "Hunter Fan Co",
+    "code": "4381",
+    "raw_input": "Hunter Fan Co (4381)",
+    "domain": "https://www.hunterfanco.com",
+    "count_in_input": 9,
+    "aliases": [
+      "Hunter Fan Co (4381)",
+      "Hunter Fan Co",
+      "HUNTER FAN CO",
+      "hunter fan co"
+    ]
+  },
+  {
+    "canonical_name": "Premier Metals",
+    "code": "PREME",
+    "raw_input": "Premier Metals (PREME)",
+    "domain": "https://www.premiermetals.com",
+    "count_in_input": 8,
+    "aliases": [
+      "Premier Metals (PREME)",
+      "Premier Metals",
+      "PREMIER METALS",
+      "premier metals"
+    ]
+  },
+  {
+    "canonical_name": "Jam Industrial Supply LLC",
+    "code": "JAMIN",
+    "raw_input": "Jam Industrial Supply LLC (JAMIN)",
+    "domain": "https://www.jamindustrialsupplyllc.com",
+    "count_in_input": 6,
+    "aliases": [
+      "Jam Industrial Supply LLC (JAMIN)",
+      "Jam Industrial Supply LLC",
+      "JAM INDUSTRIAL SUPPLY LLC",
+      "jam industrial supply llc"
+    ]
+  },
+  {
+    "canonical_name": "Vessel Tools USA Inc",
+    "code": "VESTO",
+    "raw_input": "Vessel Tools USA Inc (VESTO)",
+    "domain": "https://www.vesseltoolsusainc.com",
+    "count_in_input": 6,
+    "aliases": [
+      "Vessel Tools USA Inc (VESTO)",
+      "Vessel Tools USA Inc",
+      "VESSEL TOOLS USA INC",
+      "vessel tools usa inc"
+    ]
+  },
+  {
+    "canonical_name": "Oliver Machinery Company",
+    "code": "OLIMA",
+    "raw_input": "Oliver Machinery Company (OLIMA)",
+    "domain": "https://www.olivermachinerycompany.com",
+    "count_in_input": 6,
+    "aliases": [
+      "Oliver Machinery Company (OLIMA)",
+      "Oliver Machinery Company",
+      "OLIVER MACHINERY COMPANY",
+      "oliver machinery company"
+    ]
+  },
+  {
+    "canonical_name": "Prime Wire & Cable",
+    "code": "3562",
+    "raw_input": "Prime Wire & Cable (3562)",
+    "domain": "https://www.primewirecable.com",
+    "count_in_input": 5,
+    "aliases": [
+      "Prime Wire & Cable (3562)",
+      "Prime Wire & Cable",
+      "PRIME WIRE & CABLE",
+      "prime wire & cable"
+    ]
+  },
+  {
+    "canonical_name": "Bow Products",
+    "code": "BOWPR",
+    "raw_input": "Bow Products (BOWPR)",
+    "domain": "https://www.bowproducts.com",
+    "count_in_input": 5,
+    "aliases": [
+      "Bow Products (BOWPR)",
+      "Bow Products",
+      "BOW PRODUCTS",
+      "bow products"
+    ]
+  },
+  {
+    "canonical_name": "Saw Stop LLC",
+    "code": "SAWST",
+    "raw_input": "Saw Stop LLC (SAWST)",
+    "domain": "https://www.sawstopllc.com",
+    "count_in_input": 5,
+    "aliases": [
+      "Saw Stop LLC (SAWST)",
+      "Saw Stop LLC",
+      "SAW STOP LLC",
+      "saw stop llc"
+    ]
+  },
+  {
+    "canonical_name": "Rees Cast Stone Company",
+    "code": "REECA",
+    "raw_input": "Rees Cast Stone Company (REECA)",
+    "domain": "https://www.reescaststonecompany.com",
+    "count_in_input": 4,
+    "aliases": [
+      "Rees Cast Stone Company (REECA)",
+      "Rees Cast Stone Company",
+      "REES CAST STONE COMPANY",
+      "rees cast stone company"
+    ]
+  },
+  {
+    "canonical_name": "United Window & Door Manufacturing",
+    "code": "UNIWI",
+    "raw_input": "United Window & Door Manufacturing (UNIWI)",
+    "domain": "https://www.unitedwindowdoormanufacturing.com",
+    "count_in_input": 4,
+    "aliases": [
+      "United Window & Door Manufacturing (UNIWI)",
+      "United Window & Door Manufacturing",
+      "UNITED WINDOW & DOOR MANUFACTURING",
+      "united window & door manufacturing"
+    ]
+  },
+  {
+    "canonical_name": "Westwood Lumber Sales",
+    "code": "WESLU",
+    "raw_input": "Westwood Lumber Sales (WESLU)",
+    "domain": "https://www.westwoodlumbersales.com",
+    "count_in_input": 4,
+    "aliases": [
+      "Westwood Lumber Sales (WESLU)",
+      "Westwood Lumber Sales",
+      "WESTWOOD LUMBER SALES",
+      "westwood lumber sales"
+    ]
+  },
+  {
+    "canonical_name": "Woodpeckers Inc",
+    "code": "WOODP",
+    "raw_input": "Woodpeckers Inc (WOODP)",
+    "domain": "https://www.woodpeckersinc.com",
+    "count_in_input": 4,
+    "aliases": [
+      "Woodpeckers Inc (WOODP)",
+      "Woodpeckers Inc",
+      "WOODPECKERS INC",
+      "woodpeckers inc"
+    ]
+  },
+  {
+    "canonical_name": "Robt Bosch Tool Corp",
+    "code": "6564",
+    "raw_input": "Robt Bosch Tool Corp (6564)",
+    "domain": "https://www.robtboschtoolcorp.com",
+    "count_in_input": 4,
+    "aliases": [
+      "Robt Bosch Tool Corp (6564)",
+      "Robt Bosch Tool Corp",
+      "ROBT BOSCH TOOL CORP",
+      "robt bosch tool corp"
+    ]
+  },
+  {
+    "canonical_name": "Velux America Inc",
+    "code": "VELAM",
+    "raw_input": "Velux America Inc (VELAM)",
+    "domain": "https://www.veluxamericainc.com",
+    "count_in_input": 3,
+    "aliases": [
+      "Velux America Inc (VELAM)",
+      "Velux America Inc",
+      "VELUX AMERICA INC",
+      "velux america inc"
+    ]
+  },
+  {
+    "canonical_name": "Fenton Bros Electric Inc",
+    "code": "FENBR",
+    "raw_input": "Fenton Bros Electric Inc (FENBR)",
+    "domain": "https://www.fentonbroselectricinc.com",
+    "count_in_input": 3,
+    "aliases": [
+      "Fenton Bros Electric Inc (FENBR)",
+      "Fenton Bros Electric Inc",
+      "FENTON BROS ELECTRIC INC",
+      "fenton bros electric inc"
+    ]
+  },
+  {
+    "canonical_name": "Square D Con Prod Dv",
+    "code": "6825",
+    "raw_input": "Square D Con Prod Dv (6825)",
+    "domain": "https://www.squaredconproddv.com",
+    "count_in_input": 3,
+    "aliases": [
+      "Square D Con Prod Dv (6825)",
+      "Square D Con Prod Dv",
+      "SQUARE D CON PROD DV",
+      "square d con prod dv"
+    ]
+  },
+  {
+    "canonical_name": "Whiteside Machine & Repair Co",
+    "code": "WHIMA",
+    "raw_input": "Whiteside Machine & Repair Co (WHIMA)",
+    "domain": "https://www.whitesidemachinerepairco.com",
+    "count_in_input": 3,
+    "aliases": [
+      "Whiteside Machine & Repair Co (WHIMA)",
+      "Whiteside Machine & Repair Co",
+      "WHITESIDE MACHINE & REPAIR CO",
+      "whiteside machine & repair co"
+    ]
+  },
+  {
+    "canonical_name": "CMT USA Inc",
+    "code": "CMTUS",
+    "raw_input": "CMT USA Inc (CMTUS)",
+    "domain": "https://www.cmtusainc.com",
+    "count_in_input": 3,
+    "aliases": [
+      "CMT USA Inc (CMTUS)",
+      "CMT USA Inc",
+      "CMT USA INC",
+      "cmt usa inc"
+    ]
+  },
+  {
+    "canonical_name": "JPW Industries",
+    "code": "JPWIN",
+    "raw_input": "JPW Industries (JPWIN)",
+    "domain": "https://www.jpwindustries.com",
+    "count_in_input": 3,
+    "aliases": [
+      "JPW Industries (JPWIN)",
+      "JPW Industries",
+      "JPW INDUSTRIES",
+      "jpw industries"
+    ]
+  },
+  {
+    "canonical_name": "Wera Tools NA Inc",
+    "code": "WERTO",
+    "raw_input": "Wera Tools NA Inc (WERTO)",
+    "domain": "https://www.weratoolsnainc.com",
+    "count_in_input": 2,
+    "aliases": [
+      "Wera Tools NA Inc (WERTO)",
+      "Wera Tools NA Inc",
+      "WERA TOOLS NA INC",
+      "wera tools na inc"
+    ]
+  },
+  {
+    "canonical_name": "ProVia",
+    "code": "PRODO",
+    "raw_input": "ProVia (PRODO)",
+    "domain": "https://www.provia.com",
+    "count_in_input": 2,
+    "aliases": [
+      "ProVia (PRODO)",
+      "ProVia",
+      "PROVIA",
+      "provia"
+    ]
+  },
+  {
+    "canonical_name": "Certainteed Gypsum",
+    "code": "2765",
+    "raw_input": "Certainteed Gypsum (2765)",
+    "domain": "https://www.certainteedgypsum.com",
+    "count_in_input": 2,
+    "aliases": [
+      "Certainteed Gypsum (2765)",
+      "Certainteed Gypsum",
+      "CERTAINTEED GYPSUM",
+      "certainteed gypsum"
+    ]
+  },
+  {
+    "canonical_name": "Hager Hinge Co",
+    "code": "4189",
+    "raw_input": "Hager Hinge Co (4189)",
+    "domain": "https://www.hagerhingeco.com",
+    "count_in_input": 2,
+    "aliases": [
+      "Hager Hinge Co (4189)",
+      "Hager Hinge Co",
+      "HAGER HINGE CO",
+      "hager hinge co"
+    ]
+  },
+  {
+    "canonical_name": "Cooper Lighting",
+    "code": "7638",
+    "raw_input": "Cooper Lighting (7638)",
+    "domain": "https://www.cooperlighting.com",
+    "count_in_input": 2,
+    "aliases": [
+      "Cooper Lighting (7638)",
+      "Cooper Lighting",
+      "COOPER LIGHTING",
+      "cooper lighting"
+    ]
+  },
+  {
+    "canonical_name": "Feit Electric",
+    "code": "3468",
+    "raw_input": "Feit Electric (3468)",
+    "domain": "https://www.feitelectric.com",
+    "count_in_input": 2,
+    "aliases": [
+      "Feit Electric (3468)",
+      "Feit Electric",
+      "FEIT ELECTRIC",
+      "feit electric"
+    ]
+  },
+  {
+    "canonical_name": "ACG Brands",
+    "code": "1154",
+    "raw_input": "ACG Brands (1154)",
+    "domain": "https://www.acgbrands.com",
+    "count_in_input": 2,
+    "aliases": [
+      "ACG Brands (1154)",
+      "ACG Brands",
+      "ACG BRANDS",
+      "acg brands"
+    ]
+  },
+  {
+    "canonical_name": "Senco Products Inc",
+    "code": "4650",
+    "raw_input": "Senco Products Inc (4650)",
+    "domain": "https://www.sencoproductsinc.com",
+    "count_in_input": 2,
+    "aliases": [
+      "Senco Products Inc (4650)",
+      "Senco Products Inc",
+      "SENCO PRODUCTS INC",
+      "senco products inc"
+    ]
+  },
+  {
+    "canonical_name": "National Nail Corp",
+    "code": "7439",
+    "raw_input": "National Nail Corp (7439)",
+    "domain": "https://www.nationalnailcorp.com",
+    "count_in_input": 2,
+    "aliases": [
+      "National Nail Corp (7439)",
+      "National Nail Corp",
+      "NATIONAL NAIL CORP",
+      "national nail corp"
+    ]
+  },
+  {
+    "canonical_name": "Prebena",
+    "code": "PREBE",
+    "raw_input": "Prebena (PREBE)",
+    "domain": "https://www.prebena.com",
+    "count_in_input": 2,
+    "aliases": [
+      "Prebena (PREBE)",
+      "Prebena",
+      "PREBENA",
+      "prebena"
+    ]
+  },
+  {
+    "canonical_name": "Marshalltown Trowel",
+    "code": "5155",
+    "raw_input": "Marshalltown Trowel (5155)",
+    "domain": "https://www.marshalltowntrowel.com",
+    "count_in_input": 2,
+    "aliases": [
+      "Marshalltown Trowel (5155)",
+      "Marshalltown Trowel",
+      "MARSHALLTOWN TROWEL",
+      "marshalltown trowel"
+    ]
+  },
+  {
+    "canonical_name": "Ohio Firewatch Protection Inc",
+    "code": "HOLFS",
+    "raw_input": "Ohio Firewatch Protection Inc (HOLFS)",
+    "domain": "https://www.ohiofirewatchprotectioninc.com",
+    "count_in_input": 2,
+    "aliases": [
+      "Ohio Firewatch Protection Inc (HOLFS)",
+      "Ohio Firewatch Protection Inc",
+      "OHIO FIREWATCH PROTECTION INC",
+      "ohio firewatch protection inc"
+    ]
+  },
+  {
+    "canonical_name": "First Alert - B R K Brands",
+    "code": "2754",
+    "raw_input": "First Alert - B R K Brands (2754)",
+    "domain": "https://www.firstalertbrkbrands.com",
+    "count_in_input": 2,
+    "aliases": [
+      "First Alert - B R K Brands (2754)",
+      "First Alert - B R K Brands",
+      "FIRST ALERT - B R K BRANDS",
+      "first alert - b r k brands"
+    ]
+  },
+  {
+    "canonical_name": "Malco Prod",
+    "code": "2370",
+    "raw_input": "Malco Prod (2370)",
+    "domain": "https://www.malcoprod.com",
+    "count_in_input": 2,
+    "aliases": [
+      "Malco Prod (2370)",
+      "Malco Prod",
+      "MALCO PROD",
+      "malco prod"
+    ]
+  },
+  {
+    "canonical_name": "King Canada Inc",
+    "code": "KINCA",
+    "raw_input": "King Canada Inc (KINCA)",
+    "domain": "https://www.kingcanadainc.com",
+    "count_in_input": 2,
+    "aliases": [
+      "King Canada Inc (KINCA)",
+      "King Canada Inc",
+      "KING CANADA INC",
+      "king canada inc"
+    ]
+  },
+  {
+    "canonical_name": "Woodstock Intl",
+    "code": "3658",
+    "raw_input": "Woodstock Intl (3658)",
+    "domain": "https://www.woodstockintl.com",
+    "count_in_input": 2,
+    "aliases": [
+      "Woodstock Intl (3658)",
+      "Woodstock Intl",
+      "WOODSTOCK INTL",
+      "woodstock intl"
+    ]
+  },
+  {
+    "canonical_name": "3 M Co",
+    "code": "5293",
+    "raw_input": "3 M Co (5293)",
+    "domain": "https://www.3mco.com",
+    "count_in_input": 1,
+    "aliases": [
+      "3 M Co (5293)",
+      "3 M Co",
+      "3 M CO",
+      "3 m co"
+    ]
+  },
+  {
+    "canonical_name": "Emseal Joint Systems Ltd",
+    "code": "EMSJO",
+    "raw_input": "Emseal Joint Systems Ltd (EMSJO)",
+    "domain": "https://www.emsealjointsystemsltd.com",
+    "count_in_input": 1,
+    "aliases": [
+      "Emseal Joint Systems Ltd (EMSJO)",
+      "Emseal Joint Systems Ltd",
+      "EMSEAL JOINT SYSTEMS LTD",
+      "emseal joint systems ltd"
+    ]
+  },
+  {
+    "canonical_name": "V & V Appliance Parts Inc",
+    "code": "VVAPP",
+    "raw_input": "V & V Appliance Parts Inc (VVAPP)",
+    "domain": "https://www.vvappliancepartsinc.com",
+    "count_in_input": 1,
+    "aliases": [
+      "V & V Appliance Parts Inc (VVAPP)",
+      "V & V Appliance Parts Inc",
+      "V & V APPLIANCE PARTS INC",
+      "v & v appliance parts inc"
+    ]
+  },
+  {
+    "canonical_name": "A J Manufacturing Inc",
+    "code": "AJMAN",
+    "raw_input": "A J Manufacturing Inc (AJMAN)",
+    "domain": "https://www.ajmanufacturinginc.com",
+    "count_in_input": 1,
+    "aliases": [
+      "A J Manufacturing Inc (AJMAN)",
+      "A J Manufacturing Inc",
+      "A J MANUFACTURING INC",
+      "a j manufacturing inc"
+    ]
+  },
+  {
+    "canonical_name": "Huber Eng Wood LLC",
+    "code": "3158",
+    "raw_input": "Huber Eng Wood LLC (3158)",
+    "domain": "https://www.huberengwoodllc.com",
+    "count_in_input": 1,
+    "aliases": [
+      "Huber Eng Wood LLC (3158)",
+      "Huber Eng Wood LLC",
+      "HUBER ENG WOOD LLC",
+      "huber eng wood llc"
+    ]
+  },
+  {
+    "canonical_name": "MillerTech Energy Solutions",
+    "code": "MILTE",
+    "raw_input": "MillerTech Energy Solutions (MILTE)",
+    "domain": "https://www.millertechenergysolutions.com",
+    "count_in_input": 1,
+    "aliases": [
+      "MillerTech Energy Solutions (MILTE)",
+      "MillerTech Energy Solutions",
+      "MILLERTECH ENERGY SOLUTIONS",
+      "millertech energy solutions"
+    ]
+  },
+  {
+    "canonical_name": "Metalmark Industrial Inc",
+    "code": "METIN",
+    "raw_input": "Metalmark Industrial Inc (METIN)",
+    "domain": "https://www.metalmarkindustrialinc.com",
+    "count_in_input": 1,
+    "aliases": [
+      "Metalmark Industrial Inc (METIN)",
+      "Metalmark Industrial Inc",
+      "METALMARK INDUSTRIAL INC",
+      "metalmark industrial inc"
+    ]
+  },
+  {
+    "canonical_name": "Thomas & Betts",
+    "code": "7405",
+    "raw_input": "Thomas & Betts (7405)",
+    "domain": "https://www.thomasbetts.com",
+    "count_in_input": 1,
+    "aliases": [
+      "Thomas & Betts (7405)",
+      "Thomas & Betts",
+      "THOMAS & BETTS",
+      "thomas & betts"
+    ]
+  },
+  {
+    "canonical_name": "Cooper Wiring Devices",
+    "code": "3560",
+    "raw_input": "Cooper Wiring Devices (3560)",
+    "domain": "https://www.cooperwiringdevices.com",
+    "count_in_input": 1,
+    "aliases": [
+      "Cooper Wiring Devices (3560)",
+      "Cooper Wiring Devices",
+      "COOPER WIRING DEVICES",
+      "cooper wiring devices"
+    ]
+  },
+  {
+    "canonical_name": "Lithonia Lighting",
+    "code": "2776",
+    "raw_input": "Lithonia Lighting (2776)",
+    "domain": "https://www.lithonialighting.com",
+    "count_in_input": 1,
+    "aliases": [
+      "Lithonia Lighting (2776)",
+      "Lithonia Lighting",
+      "LITHONIA LIGHTING",
+      "lithonia lighting"
+    ]
+  },
+  {
+    "canonical_name": "Keystone",
+    "code": "5702",
+    "raw_input": "Keystone (5702)",
+    "domain": "https://www.keystone.com",
+    "count_in_input": 1,
+    "aliases": [
+      "Keystone (5702)",
+      "Keystone",
+      "KEYSTONE",
+      "keystone"
+    ]
+  },
+  {
+    "canonical_name": "Maxsa Innovations",
+    "code": "MAXIN",
+    "raw_input": "Maxsa Innovations (MAXIN)",
+    "domain": "https://www.maxsainnovations.com",
+    "count_in_input": 1,
+    "aliases": [
+      "Maxsa Innovations (MAXIN)",
+      "Maxsa Innovations",
+      "MAXSA INNOVATIONS",
+      "maxsa innovations"
+    ]
+  },
+  {
+    "canonical_name": "Streamlight",
+    "code": "7277",
+    "raw_input": "Streamlight (7277)",
+    "domain": "https://www.streamlight.com",
+    "count_in_input": 1,
+    "aliases": [
+      "Streamlight (7277)",
+      "Streamlight",
+      "STREAMLIGHT",
+      "streamlight"
+    ]
+  },
+  {
+    "canonical_name": "Police Security",
+    "code": "9470",
+    "raw_input": "Police Security (9470)",
+    "domain": "https://www.policesecurity.com",
+    "count_in_input": 1,
+    "aliases": [
+      "Police Security (9470)",
+      "Police Security",
+      "POLICE SECURITY",
+      "police security"
+    ]
+  },
+  {
+    "canonical_name": "Woods Wire Southwire",
+    "code": "7579",
+    "raw_input": "Woods Wire Southwire (7579)",
+    "domain": "https://www.southwire.com",
+    "count_in_input": 1,
+    "aliases": [
+      "Woods Wire Southwire (7579)",
+      "Woods Wire Southwire",
+      "WOODS WIRE SOUTHWIRE",
+      "woods wire southwire"
+    ]
+  },
+  {
+    "canonical_name": "Sabre",
+    "code": "9195",
+    "raw_input": "Sabre (9195)",
+    "domain": "https://www.sabre.com",
+    "count_in_input": 1,
+    "aliases": [
+      "Sabre (9195)",
+      "Sabre",
+      "SABRE",
+      "sabre"
+    ]
+  },
+  {
+    "canonical_name": "Radians",
+    "code": "7363",
+    "raw_input": "Radians (7363)",
+    "domain": "https://www.radians.com",
+    "count_in_input": 1,
+    "aliases": [
+      "Radians (7363)",
+      "Radians",
+      "RADIANS",
+      "radians"
+    ]
+  },
+  {
+    "canonical_name": "Amana Tool Corp",
+    "code": "AMATO",
+    "raw_input": "Amana Tool Corp (AMATO)",
+    "domain": "https://www.amanatoolcorp.com",
+    "count_in_input": 1,
+    "aliases": [
+      "Amana Tool Corp (AMATO)",
+      "Amana Tool Corp",
+      "AMANA TOOL CORP",
+      "amana tool corp"
+    ]
+  },
+  {
+    "canonical_name": "Irwin Industrial Tools",
+    "code": "5863",
+    "raw_input": "Irwin Industrial Tools (5863)",
+    "domain": "https://www.irwinindustrialtools.com",
+    "count_in_input": 1,
+    "aliases": [
+      "Irwin Industrial Tools (5863)",
+      "Irwin Industrial Tools",
+      "IRWIN INDUSTRIAL TOOLS",
+      "irwin industrial tools"
+    ]
+  },
+  {
+    "canonical_name": "J&G Machinery",
+    "code": "JGMAC",
+    "raw_input": "J&G Machinery (JGMAC)",
+    "domain": "https://www.jgmachinery.com",
+    "count_in_input": 1,
+    "aliases": [
+      "J&G Machinery (JGMAC)",
+      "J&G Machinery",
+      "J&G MACHINERY",
+      "j&g machinery"
+    ]
+  },
+  {
+    "canonical_name": "NIBCO Inc",
+    "code": "5807",
+    "raw_input": "NIBCO Inc (5807)",
+    "domain": "https://www.nibco.com",
+    "count_in_input": 1,
+    "aliases": [
+      "NIBCO",
+      "NIBCO INC",
+      "NIBCO Inc (5807)"
+    ]
+  },
+  {
+    "canonical_name": "Charlotte Pipe and Foundry",
+    "code": "CHARL",
+    "raw_input": "Charlotte Pipe (CHARL)",
+    "domain": "https://www.charlottepipe.com",
+    "count_in_input": 1,
+    "aliases": [
+      "Charlotte Pipe",
+      "Charlotte Pipe and Foundry"
+    ]
+  },
+  {
+    "canonical_name": "Spears Manufacturing",
+    "code": "SPEAR",
+    "raw_input": "Spears Mfg (SPEAR)",
+    "domain": "https://www.spearsmfg.com",
+    "count_in_input": 1,
+    "aliases": [
+      "Spears",
+      "Spears Manufacturing",
+      "Spears Mfg"
+    ]
+  },
+  {
+    "canonical_name": "Viega LLC",
+    "code": "VIEGA",
+    "raw_input": "Viega LLC (VIEGA)",
+    "domain": "https://www.viega.us",
+    "count_in_input": 1,
+    "aliases": [
+      "Viega",
+      "Viega LLC",
+      "ProPress"
+    ]
+  },
+  {
+    "canonical_name": "Watts Water Technologies",
+    "code": "WATTS",
+    "raw_input": "Watts (WATTS)",
+    "domain": "https://www.watts.com",
+    "count_in_input": 1,
+    "aliases": [
+      "Watts",
+      "Watts Regulator",
+      "Watts Water"
+    ]
+  },
+  {
+    "canonical_name": "Apollo Valves",
+    "code": "APOLL",
+    "raw_input": "Apollo Valves (APOLL)",
+    "domain": "https://www.apollovalves.com",
+    "count_in_input": 1,
+    "aliases": [
+      "Apollo",
+      "Apollo Valves",
+      "Conbraco"
+    ]
+  },
+  {
+    "canonical_name": "Mueller Industries",
+    "code": "MUELL",
+    "raw_input": "Mueller (MUELL)",
+    "domain": "https://www.muellerindustries.com",
+    "count_in_input": 1,
+    "aliases": [
+      "Mueller",
+      "Mueller Industries",
+      "Mueller Streamline"
+    ]
+  },
+  {
+    "canonical_name": "Moen Incorporated",
+    "code": "5923",
+    "raw_input": "Moen Incorporated (5923)",
+    "domain": "https://www.moen.com",
+    "count_in_input": 1,
+    "aliases": [
+      "Moen",
+      "Moen Inc",
+      "Moen Incorporated"
+    ]
+  }
+]

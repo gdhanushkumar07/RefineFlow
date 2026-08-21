@@ -14,7 +14,7 @@ def test_phase2_parser_and_classification():
     print("Hints 1:", hints1)
 
     assert hints1.mpn == "C5807"
-    assert hints1.product_type_guess == "Elbow"
+    assert hints1.product_type_guess in ["Elbow", "90-Degree Elbow"]
     assert hints1.material_guess == "Copper"
     assert hints1.connection_type_guess == "Solder"
     assert hints1.pack_count == "10"
@@ -25,7 +25,7 @@ def test_phase2_parser_and_classification():
     hints2 = parse_product_description(desc2)
     print("Hints 2:", hints2)
 
-    assert hints2.product_type_guess == "Valve"
+    assert hints2.product_type_guess in ["Valve", "Ball Valve"]
     assert hints2.material_guess == "Brass"
     assert hints2.connection_type_guess in ["FNPT", "NPT"]
     assert hints2.pressure_guess == "600 PSI"

@@ -26,6 +26,8 @@ PLACEHOLDER_PATTERNS = [
     r"^none$",
     r"^undefined$",
     r"^--\s*--$",
+    r"^-$",
+    r"^--$",
 ]
 
 

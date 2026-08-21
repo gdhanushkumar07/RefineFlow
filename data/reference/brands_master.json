@@ -1,0 +1,203 @@
+[
+  {
+    "canonical_name": "Diablo",
+    "code": "DIABLO",
+    "manufacturer": "Freud Inc",
+    "aliases": [
+      "Diablo",
+      "DIABLO",
+      "Diablo Tools"
+    ]
+  },
+  {
+    "canonical_name": "DEWALT",
+    "code": "DEWALT",
+    "manufacturer": "Black & Decker/dewlt",
+    "aliases": [
+      "DEWALT",
+      "Dewalt",
+      "DeWALT"
+    ]
+  },
+  {
+    "canonical_name": "Milwaukee",
+    "code": "MILW",
+    "manufacturer": "Milwaukee Accessory",
+    "aliases": [
+      "Milwaukee",
+      "MILWAUKEE",
+      "Milwaukee Tool"
+    ]
+  },
+  {
+    "canonical_name": "Philips",
+    "code": "PHILIPS",
+    "manufacturer": "Phillips Lighting",
+    "aliases": [
+      "Philips",
+      "PHILIPS",
+      "Phillips",
+      "Philips Lighting"
+    ]
+  },
+  {
+    "canonical_name": "Trex",
+    "code": "TREX",
+    "manufacturer": "Trex Company",
+    "aliases": [
+      "Trex",
+      "TREX",
+      "Trex Decking"
+    ]
+  },
+  {
+    "canonical_name": "TimberTech",
+    "code": "TIMBE",
+    "manufacturer": "TimberTech",
+    "aliases": [
+      "TimberTech",
+      "TIMBERTECH"
+    ]
+  },
+  {
+    "canonical_name": "Leviton",
+    "code": "LEVIT",
+    "manufacturer": "Leviton Manufacturing",
+    "aliases": [
+      "Leviton",
+      "LEVITON"
+    ]
+  },
+  {
+    "canonical_name": "Southwire",
+    "code": "SOUTH",
+    "manufacturer": "Southwire Company",
+    "aliases": [
+      "Southwire",
+      "SOUTHWIRE"
+    ]
+  },
+  {
+    "canonical_name": "NIBCO",
+    "code": "NIBCO",
+    "manufacturer": "NIBCO Inc",
+    "aliases": [
+      "NIBCO",
+      "Nibco"
+    ]
+  },
+  {
+    "canonical_name": "Moen",
+    "code": "MOEN",
+    "manufacturer": "Moen Incorporated",
+    "aliases": [
+      "Moen",
+      "MOEN",
+      "Moen\u00ae"
+    ]
+  },
+  {
+    "canonical_name": "Whirlpool",
+    "code": "WHIRL",
+    "manufacturer": "Whirlpool Corporation",
+    "aliases": [
+      "Whirlpool",
+      "WHIRLPOOL",
+      "Whirlpool\u00ae"
+    ]
+  },
+  {
+    "canonical_name": "Frigidaire",
+    "code": "FRIGI",
+    "manufacturer": "Rheem Manufacturing",
+    "aliases": [
+      "Frigidaire",
+      "FRIGIDAIRE",
+      "FRIGIDAIRE\u00ae"
+    ]
+  },
+  {
+    "canonical_name": "3M",
+    "code": "3M",
+    "manufacturer": "3M Company",
+    "aliases": [
+      "3M",
+      "3M Company",
+      "Cubitron II"
+    ]
+  },
+  {
+    "canonical_name": "Mirka",
+    "code": "MIRKA",
+    "manufacturer": "Mirka Abrasives Inc",
+    "aliases": [
+      "Mirka",
+      "MIRKA",
+      "HIOLIT",
+      "Abranet"
+    ]
+  },
+  {
+    "canonical_name": "Charlotte Pipe",
+    "code": "CHARL",
+    "manufacturer": "Charlotte Pipe and Foundry",
+    "aliases": [
+      "Charlotte Pipe",
+      "Charlotte"
+    ]
+  },
+  {
+    "canonical_name": "Spears",
+    "code": "SPEAR",
+    "manufacturer": "Spears Manufacturing",
+    "aliases": [
+      "Spears",
+      "Spears Mfg"
+    ]
+  },
+  {
+    "canonical_name": "Viega",
+    "code": "VIEGA",
+    "manufacturer": "Viega LLC",
+    "aliases": [
+      "Viega",
+      "ProPress"
+    ]
+  },
+  {
+    "canonical_name": "Watts",
+    "code": "WATTS",
+    "manufacturer": "Watts Water Technologies",
+    "aliases": [
+      "Watts"
+    ]
+  },
+  {
+    "canonical_name": "Apollo",
+    "code": "APOLL",
+    "manufacturer": "Apollo Valves",
+    "aliases": [
+      "Apollo",
+      "Apollo Valves"
+    ]
+  },
+  {
+    "canonical_name": "HP",
+    "code": "HP",
+    "manufacturer": "Hewlett-Packard",
+    "aliases": [
+      "HP",
+      "Hewlett-Packard",
+      "HP INC"
+    ]
+  },
+  {
+    "canonical_name": "Intel",
+    "code": "INTEL",
+    "manufacturer": "Intel Corporation",
+    "aliases": [
+      "Intel",
+      "INTEL"
+    ]
+  }
+]
