@@ -1,6 +1,7 @@
 import re
 from typing import Optional, List, Dict, Tuple
 from pydantic import BaseModel, Field
+from rapidfuzz import fuzz
 
 
 class ClassificationResult(BaseModel):
@@ -74,7 +75,35 @@ TAXONOMY_CATALOG = [
 VALID_CLASSPATH_SET = {item["classpath"] for item in TAXONOMY_CATALOG}
 
 
+def _fuzzy_classify(desc: str, default_item: Dict) -> Tuple[Dict, float]:
+    """
+    Rapidfuzz-based fallback classifier.
+    Scores desc against all concatenated primary tokens per taxonomy item.
+    Returns the best-matching item and its confidence.
+    """
+    if not desc:
+        return default_item, 0.85
+
+    best_item = default_item
+    best_score = 0.0
+
+    for item in TAXONOMY_CATALOG:
+        token_blob = " ".join(item["primary_tokens"] + item["secondary_tokens"])
+        score = fuzz.token_set_ratio(desc.lower(), token_blob.lower())
+        if score > best_score:
+            best_score = score
+            best_item = item
+
+    # Only accept fuzzy match if it clears 55% similarity threshold
+    if best_score < 55:
+        return default_item, 0.85
+
+    confidence = round(0.55 + (best_score / 100.0) * 0.30, 2)
+    return best_item, confidence
+
+
 def retrieve_candidate_classpaths(desc: str, k: int = 3) -> List[Tuple[Dict[str, str], float]]:
+
     """
     Retrieves top-k matching taxonomy dicts with weighted scoring.
     Primary class tokens carry 3x weight over secondary material tokens.
@@ -126,10 +155,9 @@ def classify_fittings_product(desc: Optional[str], type_guess: Optional[str] = N
 
     best_item, best_score = candidates[0]
 
-    # If top match score is 0, fall back to default PIPE FITTINGS
+    # If top match score is 0, try rapidfuzz on the description before defaulting
     if best_score == 0.0:
-        best_item = default_pipe_fittings
-        confidence = 0.85
+        best_item, confidence = _fuzzy_classify(desc, default_pipe_fittings)
     else:
         confidence = min(0.98, 0.70 + (best_score / 10.0) * 0.3)
 

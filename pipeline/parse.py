@@ -5,8 +5,12 @@ from typing import List, Optional, Dict, Any
 from pydantic import BaseModel, Field
 from dotenv import load_dotenv
 
+from pipeline.logger import get_logger
+
 # Load environment variables from .env file if present
 load_dotenv()
+
+logger = get_logger(__name__)
 
 
 class ParsedHints(BaseModel):
@@ -140,7 +144,7 @@ def parse_product_description(part_desc: Optional[str], mfg_part_num: Optional[s
                 pressure_guess=data.get("pressure_guess"),
             )
         except Exception as e:
-            pass  # Fall back to OpenAI or Heuristic on error
+            logger.warning(f"Gemini API call failed for desc='{(part_desc or '')[:60]}...': {e}. Falling back to OpenAI.")
 
     # Secondary LLM fallback: OpenAI API
     openai_key = os.environ.get("OPENAI_API_KEY")
@@ -167,7 +171,7 @@ def parse_product_description(part_desc: Optional[str], mfg_part_num: Optional[s
                 pack_count=data.get("pack_count"),
                 pressure_guess=data.get("pressure_guess"),
             )
-        except Exception:
-            pass
+        except Exception as e:
+            logger.warning(f"OpenAI API call failed for desc='{(part_desc or '')[:60]}...': {e}. Falling back to heuristic parser.")
 
     return parse_product_description_heuristic(part_desc, mfg_part_num=mfg_part_num)

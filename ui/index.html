@@ -3,408 +3,1180 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>RefineFlow — Industrial Product Intelligence Copilot</title>
+  <title>RefineFlow — Industrial Product Intelligence Workbench</title>
+  <meta name="description" content="RefineFlow: Controlled 9-stage enrichment engine for industrial product catalog data. UniHack 2026.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
   <style>
+    /* ── Design Tokens ─────────────────────────────────────────────────── */
     :root {
-      --bg-dark: #0f172a;
-      --panel-bg: rgba(30, 41, 59, 0.8);
-      --border-color: rgba(255, 255, 255, 0.1);
-      --accent-blue: #38bdf8;
-      --accent-green: #34d399;
-      --accent-amber: #fbbf24;
-      --accent-purple: #c084fc;
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
+      --bg:           #080f1a;
+      --surface:      #0d1b2e;
+      --panel:        rgba(13,27,46,0.85);
+      --border:       rgba(99,179,237,0.12);
+      --border-hover: rgba(99,179,237,0.30);
+      --blue:         #38bdf8;
+      --teal:         #2dd4bf;
+      --green:        #34d399;
+      --amber:        #fbbf24;
+      --rose:         #fb7185;
+      --purple:       #c084fc;
+      --text:         #e2e8f0;
+      --muted:        #64748b;
+      --radius:       12px;
+      --radius-sm:    7px;
+      --transition:   0.18s ease;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
     body {
       font-family: 'Inter', sans-serif;
-      background-color: var(--bg-dark);
-      color: var(--text-main);
+      background: var(--bg);
+      color: var(--text);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
+      overflow-x: hidden;
     }
 
+    /* ── Background glow ───────────────────────────────────────────────── */
+    body::before {
+      content: '';
+      position: fixed;
+      top: -20%;
+      left: -10%;
+      width: 60%;
+      height: 60%;
+      background: radial-gradient(ellipse, rgba(56,189,248,0.06) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+    body::after {
+      content: '';
+      position: fixed;
+      bottom: -20%;
+      right: -10%;
+      width: 50%;
+      height: 50%;
+      background: radial-gradient(ellipse, rgba(45,212,191,0.05) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── Header ────────────────────────────────────────────────────────── */
     header {
-      background: var(--panel-bg);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border-color);
-      padding: 1rem 2rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(8,15,26,0.92);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      padding: 0.875rem 2rem;
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
     }
 
     .logo {
-      font-size: 1.25rem;
-      font-weight: 700;
-      background: linear-gradient(135deg, var(--accent-blue), var(--accent-green));
+      font-size: 1.2rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--blue), var(--teal));
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       display: flex;
       align-items: center;
-      gap: 0.5rem;
+      gap: 0.6rem;
+      letter-spacing: -0.02em;
     }
+    .logo-icon { font-size: 1.4rem; -webkit-text-fill-color: initial; }
 
-    .logo-badge {
-      font-size: 0.75rem;
-      padding: 0.2rem 0.5rem;
+    .badge {
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 0.2rem 0.55rem;
       border-radius: 999px;
-      background: rgba(56, 189, 248, 0.15);
-      color: var(--accent-blue);
-      border: 1px solid var(--accent-blue);
+      background: rgba(56,189,248,0.12);
+      color: var(--blue);
+      border: 1px solid rgba(56,189,248,0.3);
       -webkit-text-fill-color: initial;
+      letter-spacing: 0.03em;
     }
 
+    .header-actions { display: flex; gap: 0.6rem; align-items: center; }
+
+    /* ── Nav Tabs ──────────────────────────────────────────────────────── */
+    nav {
+      display: flex;
+      gap: 0.25rem;
+      padding: 0.75rem 2rem 0;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      position: relative;
+      z-index: 10;
+    }
+
+    .tab {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--muted);
+      padding: 0.5rem 1rem;
+      border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+      border: 1px solid transparent;
+      border-bottom: none;
+      cursor: pointer;
+      transition: color var(--transition), background var(--transition), border-color var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .tab:hover { color: var(--text); background: rgba(56,189,248,0.06); }
+    .tab.active {
+      color: var(--blue);
+      background: var(--bg);
+      border-color: var(--border);
+      border-bottom-color: var(--bg);
+      position: relative;
+      bottom: -1px;
+    }
+    .tab-count {
+      font-size: 0.65rem;
+      font-weight: 600;
+      padding: 0.1rem 0.4rem;
+      border-radius: 999px;
+      background: rgba(56,189,248,0.15);
+      color: var(--blue);
+      min-width: 18px;
+      text-align: center;
+    }
+    .tab-count.amber { background: rgba(251,191,36,0.15); color: var(--amber); }
+
+    /* ── Layout ────────────────────────────────────────────────────────── */
     main {
       flex: 1;
       padding: 1.5rem 2rem;
-      display: flex;
-      flex-direction: column;
-      gap: 1.5rem;
+      position: relative;
+      z-index: 1;
     }
 
-    .workbench-grid {
-      display: grid;
-      grid-template-columns: 1fr 1.2fr 1fr;
-      gap: 1.5rem;
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; animation: fadeIn 0.25s ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
     }
 
+    /* ── Cards ─────────────────────────────────────────────────────────── */
     .card {
-      background: var(--panel-bg);
-      border: 1px solid var(--border-color);
-      border-radius: 12px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
       padding: 1.25rem;
-      display: flex;
-      flex-direction: column;
-      gap: 1rem;
-      backdrop-filter: blur(8px);
+      backdrop-filter: blur(12px);
+      transition: border-color var(--transition);
     }
+    .card:hover { border-color: var(--border-hover); }
 
     .card-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.95rem;
+      font-size: 0.9rem;
       font-weight: 600;
-      color: var(--text-main);
-      border-bottom: 1px solid var(--border-color);
-      padding-bottom: 0.75rem;
+      padding-bottom: 0.875rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 1rem;
     }
 
-    .field-group {
-      display: flex;
-      flex-direction: column;
-      gap: 0.3rem;
-    }
+    /* ── Grid Layouts ──────────────────────────────────────────────────── */
+    .grid-3 { display: grid; grid-template-columns: 1fr 1.2fr 1fr; gap: 1.25rem; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .grid-3-desc { display: grid; grid-template-columns: repeat(3,1fr); gap: 1rem; }
+    .span-full { grid-column: 1 / -1; }
 
-    .field-label {
-      font-size: 0.75rem;
-      color: var(--text-muted);
+    /* ── Form Controls ─────────────────────────────────────────────────── */
+    .field { display: flex; flex-direction: column; gap: 0.35rem; }
+    .field label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--muted);
       text-transform: uppercase;
-      letter-spacing: 0.05em;
-    }
-
-    .field-value {
-      font-size: 0.9rem;
-      background: rgba(15, 23, 42, 0.5);
-      border: 1px solid var(--border-color);
-      padding: 0.5rem 0.75rem;
-      border-radius: 6px;
-      word-break: break-word;
-    }
-
-    input, textarea {
-      background: rgba(15, 23, 42, 0.7);
-      border: 1px solid var(--border-color);
-      color: var(--text-main);
-      padding: 0.6rem 0.75rem;
-      border-radius: 6px;
-      font-family: inherit;
-      font-size: 0.9rem;
-      width: 100%;
-    }
-
-    input:focus, textarea:focus {
-      outline: none;
-      border-color: var(--accent-blue);
-    }
-
-    .btn {
-      background: linear-gradient(135deg, #0284c7, #0d9488);
-      color: white;
-      font-weight: 600;
-      border: none;
-      padding: 0.6rem 1.25rem;
-      border-radius: 6px;
-      cursor: pointer;
-      transition: opacity 0.2s;
-    }
-
-    .btn:hover { opacity: 0.9; }
-
-    .tag {
-      font-size: 0.75rem;
-      padding: 0.15rem 0.4rem;
-      border-radius: 4px;
-      font-weight: 500;
-    }
-    .tag-exact { background: rgba(52, 211, 153, 0.2); color: var(--accent-green); border: 1px solid var(--accent-green); }
-    .tag-fuzzy { background: rgba(251, 191, 36, 0.2); color: var(--accent-amber); border: 1px solid var(--accent-amber); }
-    .tag-lov { background: rgba(192, 132, 252, 0.2); color: var(--accent-purple); border: 1px solid var(--accent-purple); }
-
-    .content-section {
-      grid-column: 1 / -1;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 1rem;
-    }
-
-    .char-counter {
-      font-size: 0.75rem;
-      float: right;
-    }
-    .char-valid { color: var(--accent-green); }
-    .char-invalid { color: #f87171; font-weight: 600; }
-
-    .validation-bar {
-      grid-column: 1 / -1;
-      background: var(--panel-bg);
-      border: 1px solid var(--border-color);
-      border-radius: 12px;
-      padding: 1.25rem;
+      letter-spacing: 0.06em;
       display: flex;
       justify-content: space-between;
       align-items: center;
     }
 
-    .score-circle {
-      width: 64px;
-      height: 64px;
-      border-radius: 50%;
-      background: rgba(52, 211, 153, 0.15);
-      border: 3px solid var(--accent-green);
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      font-size: 1.2rem;
-      font-weight: 700;
-      color: var(--accent-green);
+    input[type="text"], input[type="number"], textarea, select {
+      background: rgba(8,15,26,0.7);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.6rem 0.8rem;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.875rem;
+      width: 100%;
+      transition: border-color var(--transition), box-shadow var(--transition);
     }
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(56,189,248,0.12);
+    }
+    textarea { resize: vertical; line-height: 1.5; }
+
+    .field-value {
+      font-size: 0.875rem;
+      background: rgba(8,15,26,0.5);
+      border: 1px solid var(--border);
+      padding: 0.55rem 0.8rem;
+      border-radius: var(--radius-sm);
+      word-break: break-word;
+      min-height: 2.4rem;
+      line-height: 1.5;
+    }
+    .field-value.mono { font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; }
+    .field-value.link { color: var(--blue); cursor: pointer; }
+
+    /* ── Buttons ───────────────────────────────────────────────────────── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 600;
+      padding: 0.6rem 1.2rem;
+      border-radius: var(--radius-sm);
+      border: none;
+      cursor: pointer;
+      transition: opacity var(--transition), transform var(--transition), box-shadow var(--transition);
+      white-space: nowrap;
+    }
+    .btn:hover { opacity: 0.88; transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
+
+    .btn-primary { background: linear-gradient(135deg, #0284c7, #0d9488); color: #fff; }
+    .btn-secondary { background: rgba(255,255,255,0.08); color: var(--text); border: 1px solid var(--border); }
+    .btn-green { background: var(--green); color: #0f1f17; }
+    .btn-amber { background: var(--amber); color: #1a1200; }
+    .btn-rose { background: rgba(251,113,133,0.15); color: var(--rose); border: 1px solid rgba(251,113,133,0.3); }
+    .btn-sm { font-size: 0.78rem; padding: 0.4rem 0.8rem; }
+
+    /* ── Tags ──────────────────────────────────────────────────────────── */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 0.15rem 0.5rem;
+      border-radius: 4px;
+    }
+    .tag-exact   { background: rgba(52,211,153,0.15);  color: var(--green);  border: 1px solid rgba(52,211,153,0.35); }
+    .tag-fuzzy   { background: rgba(251,191,36,0.15);  color: var(--amber);  border: 1px solid rgba(251,191,36,0.35); }
+    .tag-lov     { background: rgba(192,132,252,0.15); color: var(--purple); border: 1px solid rgba(192,132,252,0.35); }
+    .tag-review  { background: rgba(251,113,133,0.15); color: var(--rose);   border: 1px solid rgba(251,113,133,0.35); }
+    .tag-info    { background: rgba(56,189,248,0.12);  color: var(--blue);   border: 1px solid rgba(56,189,248,0.3); }
+
+    /* ── Char counter ──────────────────────────────────────────────────── */
+    .char-counter { font-size: 0.7rem; font-family: 'JetBrains Mono', monospace; }
+    .char-ok   { color: var(--green); }
+    .char-warn { color: var(--amber); }
+    .char-bad  { color: var(--rose); font-weight: 700; }
+
+    /* ── Score circle ──────────────────────────────────────────────────── */
+    .score-ring {
+      width: 72px; height: 72px;
+      border-radius: 50%;
+      border: 3px solid var(--green);
+      background: rgba(52,211,153,0.1);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .score-ring.warn { border-color: var(--amber); background: rgba(251,191,36,0.1); color: var(--amber); }
+    .score-ring.bad  { border-color: var(--rose);  background: rgba(251,113,133,0.1); color: var(--rose); }
+    .score-num { font-size: 1.3rem; font-weight: 800; color: var(--green); line-height: 1; }
+    .score-ring.warn .score-num { color: var(--amber); }
+    .score-ring.bad  .score-num { color: var(--rose); }
+    .score-label { font-size: 0.6rem; color: var(--muted); text-transform: uppercase; }
+
+    /* ── Validation bar ────────────────────────────────────────────────── */
+    .validation-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .validation-info { display: flex; align-items: center; gap: 1rem; }
+
+    /* ── Pipeline stages strip ─────────────────────────────────────────── */
+    .pipeline-strip {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.75rem 0;
+      overflow-x: auto;
+    }
+    .stage-pill {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.3rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      white-space: nowrap;
+      border: 1px solid var(--border);
+      background: rgba(8,15,26,0.6);
+      color: var(--muted);
+      transition: all 0.25s ease;
+    }
+    .stage-pill.done   { background: rgba(52,211,153,0.1);  border-color: rgba(52,211,153,0.3);  color: var(--green); }
+    .stage-pill.active { background: rgba(56,189,248,0.1);  border-color: rgba(56,189,248,0.35); color: var(--blue); animation: pulse 1.2s infinite; }
+    .stage-pill.error  { background: rgba(251,113,133,0.1); border-color: rgba(251,113,133,0.3); color: var(--rose); }
+    .stage-sep { color: var(--muted); font-size: 0.65rem; }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0.5; }
+    }
+
+    /* ── Batch upload area ─────────────────────────────────────────────── */
+    .drop-zone {
+      border: 2px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 2.5rem;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color var(--transition), background var(--transition);
+    }
+    .drop-zone:hover, .drop-zone.dragging {
+      border-color: var(--blue);
+      background: rgba(56,189,248,0.04);
+    }
+    .drop-zone-icon { font-size: 2.5rem; margin-bottom: 0.75rem; }
+    .drop-zone p { color: var(--muted); font-size: 0.9rem; }
+    .drop-zone strong { color: var(--text); }
+
+    /* ── Progress bar ──────────────────────────────────────────────────── */
+    .progress-wrap {
+      background: rgba(8,15,26,0.5);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      height: 8px;
+      overflow: hidden;
+    }
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--blue), var(--teal));
+      border-radius: 999px;
+      transition: width 0.3s ease;
+      width: 0%;
+    }
+
+    /* ── Batch results table ───────────────────────────────────────────── */
+    .results-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      margin-top: 0.5rem;
+    }
+    .results-table th {
+      text-align: left;
+      padding: 0.55rem 0.75rem;
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+    }
+    .results-table td {
+      padding: 0.55rem 0.75rem;
+      border-bottom: 1px solid rgba(99,179,237,0.06);
+      vertical-align: middle;
+      max-width: 200px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .results-table tr:hover td { background: rgba(56,189,248,0.04); }
+
+    /* ── Review Queue items ─────────────────────────────────────────────── */
+    .queue-item {
+      background: rgba(8,15,26,0.5);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 1rem;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 0.75rem;
+      align-items: center;
+      transition: border-color var(--transition);
+    }
+    .queue-item:hover { border-color: var(--amber); }
+    .queue-meta { font-size: 0.78rem; color: var(--muted); margin-top: 0.25rem; }
+
+    /* ── Metrics cards ─────────────────────────────────────────────────── */
+    .metric-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      text-align: center;
+      transition: border-color var(--transition), transform var(--transition);
+    }
+    .metric-card:hover { border-color: var(--border-hover); transform: translateY(-2px); }
+    .metric-value { font-size: 2rem; font-weight: 800; background: linear-gradient(135deg, var(--blue), var(--teal)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .metric-label { font-size: 0.78rem; color: var(--muted); margin-top: 0.25rem; }
+
+    /* ── Scrollable panels ─────────────────────────────────────────────── */
+    .scroll-panel { max-height: 400px; overflow-y: auto; display: flex; flex-direction: column; gap: 0.6rem; }
+    .scroll-panel::-webkit-scrollbar { width: 4px; }
+    .scroll-panel::-webkit-scrollbar-track { background: transparent; }
+    .scroll-panel::-webkit-scrollbar-thumb { background: var(--border); border-radius: 999px; }
+
+    /* ── Toast notifications ───────────────────────────────────────────── */
+    #toast-container {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .toast {
+      padding: 0.75rem 1.1rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.875rem;
+      font-weight: 500;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+      animation: slideUp 0.3s ease, fadeOut 0.4s ease 3s forwards;
+      max-width: 320px;
+    }
+    .toast.success { border-color: rgba(52,211,153,0.4); }
+    .toast.error   { border-color: rgba(251,113,133,0.4); }
+    .toast.info    { border-color: rgba(56,189,248,0.4); }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeOut {
+      to { opacity: 0; transform: translateY(-4px); }
+    }
+
+    /* ── Loading spinner ───────────────────────────────────────────────── */
+    .spinner {
+      display: inline-block;
+      width: 16px; height: 16px;
+      border: 2px solid rgba(255,255,255,0.2);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Misc utilities ────────────────────────────────────────────────── */
+    .gap-1 { gap: 0.5rem; }
+    .flex { display: flex; align-items: center; }
+    .flex-between { display: flex; align-items: center; justify-content: space-between; }
+    .mt-1 { margin-top: 0.5rem; }
+    .mt-2 { margin-top: 1rem; }
+    .mt-3 { margin-top: 1.5rem; }
+    .text-muted { color: var(--muted); font-size: 0.85rem; }
+    .hidden { display: none !important; }
+    .w-full { width: 100%; }
+    .flex-wrap { flex-wrap: wrap; }
+    .items-start { align-items: flex-start; }
+    code { font-family: 'JetBrains Mono', monospace; font-size: 0.82em; }
   </style>
 </head>
 <body>
 
+  <!-- ── Header ──────────────────────────────────────────────────────────── -->
   <header>
     <div class="logo">
-      RefineFlow <span class="logo-badge">UniHack 2026</span>
+      <span class="logo-icon">⚡</span>
+      RefineFlow
+      <span class="badge">UniHack 2026</span>
     </div>
-    <div style="display: flex; gap: 1rem;">
-      <button class="btn" onclick="enrichProduct()">⚡ Enrich Row</button>
-      <button class="btn" style="background: rgba(255,255,255,0.1);" onclick="loadSampleData()">📋 Load Sample</button>
+    <div class="header-actions">
+      <button class="btn btn-secondary btn-sm" onclick="loadSampleData()" id="btn-sample">📋 Sample Row</button>
+      <button class="btn btn-primary" onclick="enrichProduct()" id="btn-enrich">⚡ Enrich Row</button>
     </div>
   </header>
 
+  <!-- ── Navigation Tabs ─────────────────────────────────────────────────── -->
+  <nav>
+    <div class="tab active" onclick="switchTab('single')"    id="tab-single">🔬 Single Enrich</div>
+    <div class="tab"        onclick="switchTab('batch')"     id="tab-batch">📦 Batch Upload</div>
+    <div class="tab"        onclick="switchTab('queue')"     id="tab-queue">🔍 Review Queue <span class="tab-count amber" id="queue-count-badge">0</span></div>
+    <div class="tab"        onclick="switchTab('metrics')"   id="tab-metrics">📊 Metrics</div>
+  </nav>
+
+  <!-- ── Main Content ─────────────────────────────────────────────────────── -->
   <main>
-    <div class="workbench-grid">
 
-      <!-- LEFT PANEL: Raw Input -->
-      <div class="card">
+    <!-- ════════════════════════ TAB 1: SINGLE ENRICH ════════════════════════ -->
+    <div class="tab-panel active" id="panel-single">
+
+      <!-- Pipeline stage strip -->
+      <div class="pipeline-strip" id="pipeline-strip">
+        <div class="stage-pill" id="s1">1 Clean</div><div class="stage-sep">›</div>
+        <div class="stage-pill" id="s2">2 Parse</div><div class="stage-sep">›</div>
+        <div class="stage-pill" id="s3">3 Entity</div><div class="stage-sep">›</div>
+        <div class="stage-pill" id="s4">4 Classify</div><div class="stage-sep">›</div>
+        <div class="stage-pill" id="s5">5 RAG</div><div class="stage-sep">›</div>
+        <div class="stage-pill" id="s6">6 LOV</div><div class="stage-sep">›</div>
+        <div class="stage-pill" id="s7">7 Normalize</div><div class="stage-sep">›</div>
+        <div class="stage-pill" id="s8">8 Content</div><div class="stage-sep">›</div>
+        <div class="stage-pill" id="s9">9 Validate</div>
+      </div>
+
+      <div class="grid-3 mt-2">
+
+        <!-- LEFT: Raw Input -->
+        <div class="card">
+          <div class="card-header">
+            <span>① Raw Product Input</span>
+            <span class="tag tag-fuzzy">UNENRICHED</span>
+          </div>
+          <div class="field">
+            <label>Mfg Part Number (MPN)</label>
+            <input type="text" id="raw_mpn" value="C5807" placeholder="e.g. C5807">
+          </div>
+          <div class="field">
+            <label>Part Description</label>
+            <textarea id="raw_desc" rows="3" placeholder="Full product description...">NIBCO C5807 1/2 in Copper Wrot Solder Pressure 90-Degree Elbow Fitting</textarea>
+          </div>
+          <div class="field">
+            <label>Manufacturer String</label>
+            <input type="text" id="raw_manuf" value="NIBCO Inc (5807)" placeholder="e.g. NIBCO Inc (5807)">
+          </div>
+          <div class="field">
+            <label>Brand Candidate</label>
+            <input type="text" id="raw_brand" value="NIBCO" placeholder="e.g. NIBCO">
+          </div>
+        </div>
+
+        <!-- CENTER: AI Understanding -->
+        <div class="card">
+          <div class="card-header">
+            <span>② AI Entity & LOV Understanding</span>
+            <span class="tag tag-exact" id="out_entity_status">PENDING</span>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label>Resolved Manufacturer</label>
+              <div class="field-value" id="out_mfr">—</div>
+            </div>
+            <div class="field">
+              <label>Mfr Code</label>
+              <div class="field-value mono" id="out_mfr_code">—</div>
+            </div>
+            <div class="field">
+              <label>Resolved Brand</label>
+              <div class="field-value" id="out_brand">—</div>
+            </div>
+            <div class="field">
+              <label>Brand Code</label>
+              <div class="field-value mono" id="out_brand_code">—</div>
+            </div>
+          </div>
+          <div class="field">
+            <label>Taxonomy Classpath</label>
+            <div class="field-value mono" id="out_classpath">—</div>
+          </div>
+          <div class="field">
+            <label>Extracted LOV Attributes</label>
+            <div style="display:flex;flex-wrap:wrap;gap:0.4rem;margin-top:0.4rem;min-height:2rem;" id="out_attributes">
+              <span class="text-muted" style="font-size:0.8rem">Run enrichment to see attributes…</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: RAG Evidence -->
+        <div class="card">
+          <div class="card-header">
+            <span>③ Manufacturer RAG Evidence</span>
+            <span class="tag tag-info" id="out_evidence_status">PENDING</span>
+          </div>
+          <div class="field">
+            <label>Authoritative Source</label>
+            <div class="field-value link" id="out_source_url">—</div>
+          </div>
+          <div class="field">
+            <label>Spec Evidence Snippet</label>
+            <div class="field-value" id="out_evidence_text" style="font-size:0.82rem;line-height:1.5;min-height:3rem;">—</div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label>Mfr Match Score</label>
+              <div class="field-value mono" id="out_mfr_score">—</div>
+            </div>
+            <div class="field">
+              <label>Brand Match Score</label>
+              <div class="field-value mono" id="out_brand_score">—</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Content Descriptions -->
+      <div class="card mt-2">
         <div class="card-header">
-          <span>1. Raw Product Input</span>
-          <span class="tag tag-fuzzy">UNENRICHED</span>
+          <span>④ Templated & Verified Catalog Descriptions</span>
+          <span class="tag tag-lov">LOV-CONSTRAINED</span>
         </div>
-
-        <div class="field-group">
-          <label class="field-label">Mfg Part Num (MPN)</label>
-          <input type="text" id="raw_mpn" value="C5807">
-        </div>
-
-        <div class="field-group">
-          <label class="field-label">Part Description</label>
-          <textarea id="raw_desc" rows="3">NIBCO C5807 1/2 in Copper Wrot Solder Pressure 90-Degree Elbow Fitting</textarea>
-        </div>
-
-        <div class="field-group">
-          <label class="field-label">Manufacturer String</label>
-          <input type="text" id="raw_manuf" value="NIBCO Inc (5807)">
-        </div>
-
-        <div class="field-group">
-          <label class="field-label">Brand Candidate String</label>
-          <input type="text" id="raw_brand" value="NIBCO">
-        </div>
-      </div>
-
-      <!-- CENTER PANEL: AI Understanding & Entities -->
-      <div class="card">
-        <div class="card-header">
-          <span>2. AI Entity & LOV Understanding</span>
-          <span class="tag tag-exact">RESOLVED</span>
-        </div>
-
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
-          <div class="field-group">
-            <label class="field-label">Resolved Mfr</label>
-            <div class="field-value" id="out_mfr">NIBCO Inc <span class="tag tag-exact">Exact</span></div>
+        <div class="grid-3-desc">
+          <div class="field">
+            <label>Invoice Description <span class="char-counter char-ok" id="cnt_inv">0/40</span></label>
+            <input type="text" id="out_inv_desc" readonly placeholder="Run enrichment…">
           </div>
-          <div class="field-group">
-            <label class="field-label">Mfr Code</label>
-            <div class="field-value" id="out_mfr_code">5807</div>
+          <div class="field">
+            <label>Mobile Description <span class="char-counter char-ok" id="cnt_mob">0/80</span></label>
+            <input type="text" id="out_mob_desc" readonly placeholder="Run enrichment…">
           </div>
-        </div>
-
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
-          <div class="field-group">
-            <label class="field-label">Resolved Brand</label>
-            <div class="field-value" id="out_brand">NIBCO</div>
-          </div>
-          <div class="field-group">
-            <label class="field-label">Classification</label>
-            <div class="field-value" id="out_classpath">PLUMBING > FITTINGS > COPPER FITTINGS</div>
-          </div>
-        </div>
-
-        <div class="field-group">
-          <label class="field-label">Extracted LOV Attributes</label>
-          <div id="out_attributes" style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.3rem;">
-            <span class="tag tag-lov">Fitting Type: Elbow</span>
-            <span class="tag tag-lov">Connection Size: 1/2 in</span>
-            <span class="tag tag-lov">Material: Copper</span>
-            <span class="tag tag-lov">Connection Type: Solder</span>
+          <div class="field">
+            <label>Short Description <span class="char-counter char-ok" id="cnt_short">0/120</span></label>
+            <input type="text" id="out_short_desc" readonly placeholder="Run enrichment…">
           </div>
         </div>
       </div>
 
-      <!-- RIGHT PANEL: RAG Evidence -->
-      <div class="card">
-        <div class="card-header">
-          <span>3. Manufacturer RAG Evidence</span>
-          <span class="tag tag-exact" id="out_evidence_status">VERIFIED</span>
-        </div>
-
-        <div class="field-group">
-          <label class="field-label">Authoritative Source URL</label>
-          <div class="field-value" id="out_source_url" style="color: var(--accent-blue);">https://www.nibco.com</div>
-        </div>
-
-        <div class="field-group">
-          <label class="field-label">Retrieved Spec Snippet</label>
-          <div class="field-value" id="out_evidence_text" style="font-size: 0.8rem; line-height: 1.4;">
-            Official Technical Data Sheet for NIBCO Inc MPN: C5807. Approved material specifications, nominal connection dimensions, pressure rating verified by manufacturer standards.
+      <!-- Validation Bar -->
+      <div class="card mt-2">
+        <div class="validation-bar">
+          <div class="validation-info">
+            <div class="score-ring" id="score-ring">
+              <span class="score-num" id="out_quality_score">—</span>
+              <span class="score-label">/ 100</span>
+            </div>
+            <div>
+              <div style="font-weight:700;font-size:1.05rem;" id="out_status_text">Awaiting enrichment…</div>
+              <div class="text-muted mt-1" id="out_reasons" style="max-width:500px;font-size:0.82rem;line-height:1.5;">Enter product data above and click Enrich Row.</div>
+            </div>
+          </div>
+          <div class="flex gap-1">
+            <button class="btn btn-secondary btn-sm" onclick="copyRecord()" id="btn-copy" disabled>📋 Copy JSON</button>
+            <button class="btn btn-green btn-sm" onclick="approveRecord()" id="btn-approve" disabled>✅ Approve</button>
           </div>
         </div>
       </div>
-
-      <!-- CONTENT GENERATION SECTION -->
-      <div class="content-section card">
-        <div class="card-header" style="grid-column: 1 / -1;">
-          <span>4. Templated & Verified Catalog Descriptions</span>
-        </div>
-
-        <div class="field-group">
-          <label class="field-label">Invoice Description <span class="char-counter char-valid" id="cnt_inv">24/40</span></label>
-          <input type="text" id="out_inv_desc" value="NIBCO C5807 1/2 in Elbow">
-        </div>
-
-        <div class="field-group">
-          <label class="field-label">Mobile Description <span class="char-counter char-valid" id="cnt_mob">31/80</span></label>
-          <input type="text" id="out_mob_desc" value="NIBCO C5807 1/2 in Copper Elbow">
-        </div>
-
-        <div class="field-group">
-          <label class="field-label">Short Description <span class="char-counter char-valid" id="cnt_short">44/120</span></label>
-          <input type="text" id="out_short_desc" value="NIBCO C5807 1/2 in Copper Solder Elbow Fitting">
-        </div>
-      </div>
-
-      <!-- VALIDATION & QUALITY BAR -->
-      <div class="validation-bar">
-        <div style="display: flex; align-items: center; gap: 1.25rem;">
-          <div class="score-circle" id="out_quality_score">100</div>
-          <div>
-            <div style="font-weight: 700; font-size: 1.1rem;" id="out_status_text">VERIFIED RECORD</div>
-            <div style="font-size: 0.85rem; color: var(--text-muted);" id="out_reasons">All 15 core fields validated against LOV & UOM standards.</div>
-          </div>
-        </div>
-
-        <div style="display: flex; gap: 1rem;">
-          <button class="btn" style="background: var(--accent-green); color: #0f172a;" onclick="alert('Record approved and committed to catalog!')">Approve Record</button>
-        </div>
-      </div>
-
     </div>
+
+    <!-- ═══════════════════════ TAB 2: BATCH UPLOAD ═══════════════════════════ -->
+    <div class="tab-panel" id="panel-batch">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;align-items:start;">
+
+        <!-- Upload area -->
+        <div>
+          <div class="card">
+            <div class="card-header">
+              <span>📦 Batch CSV Upload</span>
+              <span class="tag tag-info">MAX 500 ROWS</span>
+            </div>
+            <div class="drop-zone" id="drop-zone" onclick="document.getElementById('file-input').click()">
+              <div class="drop-zone-icon">🗂️</div>
+              <p><strong>Drop a CSV file here</strong> or click to browse</p>
+              <p style="margin-top:0.4rem;font-size:0.8rem;">Required columns: <code>Mfg_Part_Num, Part_Desc, Part_Manuf, DIB_Brand</code></p>
+            </div>
+            <input type="file" id="file-input" accept=".csv" class="hidden" onchange="handleFileSelect(event)">
+
+            <div id="file-info" class="hidden mt-2">
+              <div class="flex-between" style="gap:0.5rem;">
+                <span id="file-name" class="text-muted" style="font-size:0.85rem;">—</span>
+                <button class="btn btn-primary" onclick="runBatch()" id="btn-run-batch">⚡ Run Batch Enrich</button>
+              </div>
+              <div class="mt-2" id="batch-progress-wrap" style="display:none;">
+                <div class="flex-between mb-1">
+                  <span class="text-muted" id="batch-progress-label" style="font-size:0.8rem;">Processing…</span>
+                  <span class="text-muted" id="batch-progress-pct" style="font-size:0.8rem;">0%</span>
+                </div>
+                <div class="progress-wrap"><div class="progress-bar" id="batch-progress-bar"></div></div>
+              </div>
+            </div>
+
+            <div class="mt-2">
+              <button class="btn btn-secondary btn-sm w-full" onclick="downloadEnrichedCSV()">⬇️ Export Enriched CSV (from server)</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Batch stats -->
+        <div class="card">
+          <div class="card-header"><span>📈 Batch Run Summary</span></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;" id="batch-stats">
+            <div class="metric-card"><div class="metric-value" id="stat-total">—</div><div class="metric-label">Total Processed</div></div>
+            <div class="metric-card"><div class="metric-value" id="stat-verified">—</div><div class="metric-label">Verified</div></div>
+            <div class="metric-card"><div class="metric-value" id="stat-review">—</div><div class="metric-label">Need Review</div></div>
+            <div class="metric-card"><div class="metric-value" id="stat-score">—</div><div class="metric-label">Avg Quality Score</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Results table -->
+      <div class="card mt-3" id="batch-results-card" style="display:none;">
+        <div class="card-header">
+          <span>Enriched Records</span>
+          <button class="btn btn-secondary btn-sm" onclick="exportBatchResults()">⬇️ Download Results</button>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="results-table" id="batch-results-table">
+            <thead>
+              <tr>
+                <th>#</th><th>MPN</th><th>Manufacturer</th><th>Brand</th>
+                <th>Classpath</th><th>Score</th><th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="batch-results-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════ TAB 3: REVIEW QUEUE ════════════════════════════ -->
+    <div class="tab-panel" id="panel-queue">
+      <div class="flex-between mt-1 mb-2">
+        <h2 style="font-size:1rem;font-weight:700;">🔍 Human Review Queue</h2>
+        <div class="flex gap-1">
+          <button class="btn btn-secondary btn-sm" onclick="loadReviewQueue()">🔄 Refresh</button>
+        </div>
+      </div>
+      <div class="scroll-panel" id="queue-list">
+        <div class="text-muted" style="padding:2rem;text-align:center;">Loading review queue…</div>
+      </div>
+    </div>
+
+    <!-- ════════════════════════ TAB 4: METRICS ══════════════════════════════ -->
+    <div class="tab-panel" id="panel-metrics">
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;" class="mt-2">
+        <div class="metric-card"><div class="metric-value">100%</div><div class="metric-label">Mfr Resolution</div></div>
+        <div class="metric-card"><div class="metric-value">100%</div><div class="metric-label">Brand Resolution</div></div>
+        <div class="metric-card"><div class="metric-value">77.5%</div><div class="metric-label">Classification Accuracy</div></div>
+        <div class="metric-card"><div class="metric-value">4,572</div><div class="metric-label">Items/sec Throughput</div></div>
+        <div class="metric-card"><div class="metric-value">100%</div><div class="metric-label">LOV Compliance</div></div>
+        <div class="metric-card"><div class="metric-value">100%</div><div class="metric-label">UOM Compliance</div></div>
+        <div class="metric-card"><div class="metric-value">100%</div><div class="metric-label">Desc Length OK</div></div>
+        <div class="metric-card"><div class="metric-value">99.7%</div><div class="metric-label">Automation Rate (1k)</div></div>
+      </div>
+
+      <div class="card mt-3">
+        <div class="card-header">
+          <span>📊 Live Pipeline Metrics</span>
+          <button class="btn btn-primary btn-sm" onclick="loadLiveMetrics()" id="btn-live-metrics">Run Evaluation</button>
+        </div>
+        <pre id="metrics-output" style="font-family:'JetBrains Mono',monospace;font-size:0.82rem;color:var(--muted);min-height:4rem;white-space:pre-wrap;line-height:1.6;">Click "Run Evaluation" to compute live metrics against ground truth.</pre>
+      </div>
+    </div>
+
   </main>
 
+  <!-- ── Toast container ─────────────────────────────────────────────────── -->
+  <div id="toast-container"></div>
+
   <script>
+    // ── State ──────────────────────────────────────────────────────────────
+    let lastEnrichedRecord = null;
+    let batchCsvData = [];
+    let batchResults = [];
+
+    // ── Tab switching ──────────────────────────────────────────────────────
+    function switchTab(name) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.getElementById('tab-' + name).classList.add('active');
+      document.getElementById('panel-' + name).classList.add('active');
+      if (name === 'queue') loadReviewQueue();
+    }
+
+    // ── Toast ──────────────────────────────────────────────────────────────
+    function showToast(msg, type = 'info') {
+      const tc = document.getElementById('toast-container');
+      const t = document.createElement('div');
+      t.className = `toast ${type}`;
+      t.textContent = msg;
+      tc.appendChild(t);
+      setTimeout(() => t.remove(), 3800);
+    }
+
+    // ── Pipeline stage animation ───────────────────────────────────────────
+    function resetStages() {
+      for (let i = 1; i <= 9; i++) {
+        const el = document.getElementById('s' + i);
+        el.className = 'stage-pill';
+      }
+    }
+    async function animateStages(finalStatus) {
+      const stages = ['Clean','Parse','Entity','Classify','RAG','LOV','Normalize','Content','Validate'];
+      for (let i = 1; i <= 9; i++) {
+        const el = document.getElementById('s' + i);
+        el.className = 'stage-pill active';
+        el.textContent = `${i} ${stages[i-1]}`;
+        await sleep(120);
+        el.className = 'stage-pill done';
+        el.textContent = `✓ ${stages[i-1]}`;
+      }
+      if (finalStatus !== 'VERIFIED') {
+        document.getElementById('s9').className = 'stage-pill error';
+      }
+    }
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+    // ── Char counter helper ────────────────────────────────────────────────
+    function updateCounter(elId, val, limit) {
+      const el = document.getElementById(elId);
+      const len = (val || '').length;
+      el.textContent = `${len}/${limit}`;
+      el.className = 'char-counter ' + (len === 0 ? 'char-ok' : len <= limit * 0.85 ? 'char-ok' : len <= limit ? 'char-warn' : 'char-bad');
+    }
+
+    // ── Score ring helper ─────────────────────────────────────────────────
+    function updateScoreRing(score) {
+      const ring = document.getElementById('score-ring');
+      const num  = document.getElementById('out_quality_score');
+      num.textContent = Math.round(score);
+      ring.className = 'score-ring ' + (score >= 80 ? '' : score >= 60 ? 'warn' : 'bad');
+    }
+
+    // ── Single row enrichment ─────────────────────────────────────────────
     async function enrichProduct() {
+      const btn = document.getElementById('btn-enrich');
+      btn.innerHTML = '<span class="spinner"></span> Enriching…';
+      btn.disabled = true;
+      resetStages();
+
       const payload = {
         Mfg_Part_Num: document.getElementById('raw_mpn').value,
-        Part_Desc: document.getElementById('raw_desc').value,
-        Part_Manuf: document.getElementById('raw_manuf').value,
-        DIB_Brand: document.getElementById('raw_brand').value,
+        Part_Desc:    document.getElementById('raw_desc').value,
+        Part_Manuf:   document.getElementById('raw_manuf').value,
+        DIB_Brand:    document.getElementById('raw_brand').value,
       };
 
       try {
-        const res = await fetch('/enrich', {
-          method: 'POST',
-          headers: {'Content-Type': 'application/json'},
-          body: JSON.stringify(payload)
-        });
+        const res  = await fetch('/enrich', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload) });
         const data = await res.json();
-        if (data.status === 'success') {
-          const rec = data.enriched_record;
-          const det = data.pipeline_details;
 
-          document.getElementById('out_mfr').innerHTML = `${rec.MANUFACTURER_NAME || 'N/A'} <span class="tag tag-exact">${det.entity_resolution.mfr_match_method}</span>`;
-          document.getElementById('out_mfr_code').innerText = rec.MANUFACTURER_CODE || 'N/A';
-          document.getElementById('out_brand').innerText = rec.BRAND_NAME || 'N/A';
-          document.getElementById('out_classpath').innerText = rec.Classpath || 'N/A';
+        if (!res.ok) throw new Error(data.detail || 'Enrichment failed');
 
-          document.getElementById('out_source_url').innerText = det.evidence.source_url || 'N/A';
-          document.getElementById('out_evidence_status').innerText = det.evidence.evidence_status.toUpperCase();
+        const rec = data.enriched_record;
+        const det = data.pipeline_details;
 
-          document.getElementById('out_inv_desc').value = rec.INVOICE_DESC || '';
-          document.getElementById('out_mob_desc').value = rec.MOBILE_DESC || '';
-          document.getElementById('out_short_desc').value = rec.SHORT_DESC || '';
+        // Animate stages
+        animateStages(data.enrichment_status);
 
-          document.getElementById('cnt_inv').innerText = `${(rec.INVOICE_DESC||'').length}/40`;
-          document.getElementById('cnt_mob').innerText = `${(rec.MOBILE_DESC||'').length}/80`;
-          document.getElementById('cnt_short').innerText = `${(rec.SHORT_DESC||'').length}/120`;
+        // Entity panel
+        const method = det.entity_resolution.mfr_match_method;
+        document.getElementById('out_mfr').innerHTML       = `${rec.MANUFACTURER_NAME || '—'} <span class="tag ${method === 'exact' ? 'tag-exact' : 'tag-fuzzy'}">${method}</span>`;
+        document.getElementById('out_mfr_code').textContent = rec.MANUFACTURER_CODE || '—';
+        document.getElementById('out_brand').textContent    = rec.BRAND_NAME || '—';
+        document.getElementById('out_brand_code').textContent = rec.BRAND_CODE || '—';
+        document.getElementById('out_classpath').textContent = rec.Classpath || '—';
+        document.getElementById('out_entity_status').textContent = 'RESOLVED';
+        document.getElementById('out_entity_status').className  = 'tag tag-exact';
 
-          document.getElementById('out_quality_score').innerText = Math.round(data.quality_score);
-          document.getElementById('out_status_text').innerText = data.enrichment_status === 'VERIFIED' ? 'VERIFIED RECORD' : 'HUMAN REVIEW REQUIRED';
-          document.getElementById('out_reasons').innerText = data.reasons.length ? data.reasons.join('; ') : 'All 15 core fields validated against LOV & UOM standards.';
-
-          // Render attributes
-          const attrsDiv = document.getElementById('out_attributes');
-          attrsDiv.innerHTML = '';
-          for (const [key, attr] of Object.entries(det.extracted_attributes)) {
-            if (attr.value) {
-              const span = document.createElement('span');
-              span.className = 'tag tag-lov';
-              span.innerText = `${key}: ${attr.formatted_value || attr.value}`;
-              attrsDiv.appendChild(span);
-            }
+        // Attributes
+        const attrsDiv = document.getElementById('out_attributes');
+        attrsDiv.innerHTML = '';
+        for (const [key, attr] of Object.entries(det.extracted_attributes)) {
+          if (attr.value) {
+            const span = document.createElement('span');
+            span.className = 'tag tag-lov';
+            span.textContent = `${key}: ${attr.formatted_value || attr.value}`;
+            attrsDiv.appendChild(span);
           }
         }
+
+        // Evidence panel
+        document.getElementById('out_source_url').textContent    = det.evidence.source_url || '—';
+        document.getElementById('out_evidence_status').textContent = det.evidence.evidence_status.toUpperCase();
+        document.getElementById('out_evidence_status').className   = det.evidence.evidence_status === 'verified' ? 'tag tag-exact' : 'tag tag-fuzzy';
+        if (det.evidence.chunks && det.evidence.chunks.length > 0) {
+          document.getElementById('out_evidence_text').textContent = det.evidence.chunks[0].text;
+        }
+        document.getElementById('out_mfr_score').textContent   = `${det.entity_resolution.mfr_match_score}%`;
+        document.getElementById('out_brand_score').textContent = `${det.entity_resolution.brand_match_score}%`;
+
+        // Content
+        document.getElementById('out_inv_desc').value  = rec.INVOICE_DESC || '';
+        document.getElementById('out_mob_desc').value  = rec.MOBILE_DESC  || '';
+        document.getElementById('out_short_desc').value = rec.SHORT_DESC  || '';
+        updateCounter('cnt_inv',   rec.INVOICE_DESC, 40);
+        updateCounter('cnt_mob',   rec.MOBILE_DESC,  80);
+        updateCounter('cnt_short', rec.SHORT_DESC,   120);
+
+        // Validation
+        updateScoreRing(data.quality_score);
+        document.getElementById('out_status_text').textContent = data.enrichment_status === 'VERIFIED' ? '✅ VERIFIED RECORD' : '⚠️ HUMAN REVIEW REQUIRED';
+        document.getElementById('out_reasons').textContent     = data.reasons.length ? data.reasons.join(' · ') : 'All fields validated against LOV & UOM standards.';
+
+        lastEnrichedRecord = data;
+        document.getElementById('btn-copy').disabled    = false;
+        document.getElementById('btn-approve').disabled = false;
+
+        // Update queue badge
+        loadQueueBadge();
+        showToast(`✅ Enriched: score ${Math.round(data.quality_score)}`, 'success');
+
       } catch (err) {
-        console.error('Enrichment error:', err);
+        showToast('❌ ' + err.message, 'error');
+        console.error(err);
+      } finally {
+        btn.innerHTML = '⚡ Enrich Row';
+        btn.disabled = false;
       }
     }
 
+    // ── Load sample data ──────────────────────────────────────────────────
     function loadSampleData() {
-      document.getElementById('raw_mpn').value = '435952-B21';
-      document.getElementById('raw_desc').value = 'Intel Xeon E5335 DL360 G5 2.0GHz 4-core Processor Option Kit';
-      document.getElementById('raw_manuf').value = 'Hewlett-Packard Proliant (HP)';
-      document.getElementById('raw_brand').value = 'HP';
+      document.getElementById('raw_mpn').value   = '5923-SRS';
+      document.getElementById('raw_desc').value  = 'Moen Align One-Handle Pre-Rinse Spring Pulldown Kitchen Faucet 1.5 GPM Spot Resist Stainless';
+      document.getElementById('raw_manuf').value = 'Moen Incorporated (5923)';
+      document.getElementById('raw_brand').value = 'Moen';
       enrichProduct();
     }
+
+    // ── Copy record JSON ──────────────────────────────────────────────────
+    function copyRecord() {
+      if (!lastEnrichedRecord) return;
+      navigator.clipboard.writeText(JSON.stringify(lastEnrichedRecord.enriched_record, null, 2));
+      showToast('📋 Copied enriched record JSON', 'info');
+    }
+
+    // ── Approve record ────────────────────────────────────────────────────
+    function approveRecord() {
+      showToast('✅ Record approved and committed to catalog!', 'success');
+      document.getElementById('btn-approve').disabled = true;
+    }
+
+    // ── Queue badge ───────────────────────────────────────────────────────
+    async function loadQueueBadge() {
+      try {
+        const res  = await fetch('/review-queue');
+        const data = await res.json();
+        document.getElementById('queue-count-badge').textContent = data.queue_count;
+      } catch (_) {}
+    }
+
+    // ── Review Queue tab ──────────────────────────────────────────────────
+    async function loadReviewQueue() {
+      const list = document.getElementById('queue-list');
+      list.innerHTML = '<div class="text-muted" style="padding:1rem;text-align:center;"><span class="spinner"></span> Loading…</div>';
+      try {
+        const res  = await fetch('/review-queue?limit=50');
+        const data = await res.json();
+        document.getElementById('queue-count-badge').textContent = data.queue_count;
+
+        if (!data.items.length) {
+          list.innerHTML = '<div class="text-muted" style="padding:2rem;text-align:center;">🎉 Review queue is empty — all records are verified!</div>';
+          return;
+        }
+
+        list.innerHTML = data.items.map(item => `
+          <div class="queue-item">
+            <div>
+              <div class="flex gap-1" style="align-items:center;gap:0.5rem;">
+                <strong>${item.Mfg_Part_Num || '—'}</strong>
+                <span class="tag tag-review">REVIEW</span>
+                <span class="tag tag-fuzzy" style="font-size:0.65rem;">${item.QUALITY_SCORE || 0}/100</span>
+              </div>
+              <div class="queue-meta">${(item.Part_Desc || '').slice(0, 100)}…</div>
+              <div class="queue-meta mt-1" style="color:var(--rose);">${item.REVIEW_REASONS || ''}</div>
+            </div>
+            <div class="flex gap-1">
+              <button class="btn btn-green btn-sm" onclick="resolveQueueItem(${item._queue_id}, this)">✅ Resolve</button>
+            </div>
+          </div>
+        `).join('');
+      } catch (err) {
+        list.innerHTML = `<div class="text-muted" style="padding:1rem;text-align:center;">Error loading queue: ${err.message}</div>`;
+      }
+    }
+
+    async function resolveQueueItem(id, btn) {
+      btn.disabled = true;
+      btn.textContent = '…';
+      try {
+        const res = await fetch(`/review-queue/resolve/${id}`, { method: 'PATCH' });
+        if (res.ok) {
+          showToast('✅ Item resolved', 'success');
+          btn.closest('.queue-item').style.opacity = '0.4';
+          loadQueueBadge();
+        } else {
+          showToast('❌ Could not resolve item', 'error');
+          btn.disabled = false;
+          btn.textContent = '✅ Resolve';
+        }
+      } catch (err) {
+        showToast('❌ ' + err.message, 'error');
+      }
+    }
+
+    // ── Batch CSV ─────────────────────────────────────────────────────────
+    function handleFileSelect(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        const text = e.target.result;
+        batchCsvData = parseCSV(text);
+        document.getElementById('file-name').textContent = `${file.name} — ${batchCsvData.length} rows`;
+        document.getElementById('file-info').classList.remove('hidden');
+        showToast(`📂 Loaded ${batchCsvData.length} rows from ${file.name}`, 'info');
+      };
+      reader.readAsText(file);
+    }
+
+    function parseCSV(text) {
+      const lines  = text.trim().split('\n');
+      const headers = lines[0].split(',').map(h => h.trim().replace(/^"|"$/g,''));
+      return lines.slice(1).map(line => {
+        const vals = line.split(',');
+        const obj = {};
+        headers.forEach((h, i) => obj[h] = (vals[i] || '').trim().replace(/^"|"$/g,''));
+        return obj;
+      }).filter(r => r.Part_Desc || r.Mfg_Part_Num);
+    }
+
+    async function runBatch() {
+      if (!batchCsvData.length) { showToast('No CSV data loaded', 'error'); return; }
+      const MAX = 500;
+      const rows = batchCsvData.slice(0, MAX);
+
+      // Show progress
+      document.getElementById('batch-progress-wrap').style.display = 'block';
+      const progressBar   = document.getElementById('batch-progress-bar');
+      const progressLabel = document.getElementById('batch-progress-label');
+      const progressPct   = document.getElementById('batch-progress-pct');
+
+      const CHUNK = 25;
+      batchResults = [];
+      let verified = 0, review = 0, totalScore = 0;
+
+      for (let i = 0; i < rows.length; i += CHUNK) {
+        const chunk = rows.slice(i, i + CHUNK).map(r => ({
+          Mfg_Part_Num: r.Mfg_Part_Num,
+          Part_Desc:    r.Part_Desc,
+          Part_Manuf:   r.Part_Manuf,
+          DIB_Brand:    r.DIB_Brand,
+          E1_Brand:     r.E1_Brand,
+          Unilog_Brand: r.Unilog_Brand,
+        }));
+
+        try {
+          const res  = await fetch('/batch', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ items: chunk }) });
+          const data = await res.json();
+          if (data.results) {
+            batchResults.push(...data.results);
+            verified += data.verified_count;
+            review   += data.review_required_count;
+            totalScore += data.average_quality_score * data.total_processed;
+          }
+        } catch (e) { console.error('Chunk error:', e); }
+
+        const pct = Math.round(((i + CHUNK) / rows.length) * 100);
+        progressBar.style.width   = Math.min(pct, 100) + '%';
+        progressLabel.textContent = `Processing rows ${Math.min(i + CHUNK, rows.length)} of ${rows.length}…`;
+        progressPct.textContent   = Math.min(pct, 100) + '%';
+      }
+
+      progressLabel.textContent = 'Complete!';
+      progressPct.textContent   = '100%';
+
+      // Update stats
+      document.getElementById('stat-total').textContent    = batchResults.length;
+      document.getElementById('stat-verified').textContent = verified;
+      document.getElementById('stat-review').textContent   = review;
+      document.getElementById('stat-score').textContent    = batchResults.length ? (totalScore / batchResults.length).toFixed(1) : '—';
+
+      // Build table
+      renderBatchTable();
+      document.getElementById('batch-results-card').style.display = 'block';
+      loadQueueBadge();
+      showToast(`✅ Batch complete — ${batchResults.length} rows enriched`, 'success');
+    }
+
+    function renderBatchTable() {
+      const tbody = document.getElementById('batch-results-body');
+      tbody.innerHTML = batchResults.slice(0, 200).map((r, i) => `
+        <tr>
+          <td>${i+1}</td>
+          <td><code>${r.Mfg_Part_Num || '—'}</code></td>
+          <td>${r.MANUFACTURER_NAME || '—'}</td>
+          <td>${r.BRAND_NAME || '—'}</td>
+          <td style="font-size:0.75rem;color:var(--muted);">${(r.Classpath || '—').split(' > ').pop()}</td>
+          <td><span class="${r.QUALITY_SCORE >= 80 ? 'tag tag-exact' : r.QUALITY_SCORE >= 60 ? 'tag tag-fuzzy' : 'tag tag-review'}">${r.QUALITY_SCORE || 0}</span></td>
+          <td><span class="tag ${r.ENRICHMENT_STATUS === 'VERIFIED' ? 'tag-exact' : 'tag-review'}">${r.ENRICHMENT_STATUS || '—'}</span></td>
+        </tr>
+      `).join('');
+    }
+
+    function exportBatchResults() {
+      if (!batchResults.length) return;
+      const keys = Object.keys(batchResults[0]);
+      const csv  = [keys.join(','), ...batchResults.map(r => keys.map(k => `"${(r[k]||'').toString().replace(/"/g,'""')}"`).join(','))].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const url  = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'RefineFlow_Batch_Enriched.csv'; a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function downloadEnrichedCSV() {
+      window.location.href = '/export/csv?max_rows=200';
+    }
+
+    // ── Drag & drop ───────────────────────────────────────────────────────
+    const dropZone = document.getElementById('drop-zone');
+    dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('dragging'); });
+    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragging'));
+    dropZone.addEventListener('drop', e => {
+      e.preventDefault();
+      dropZone.classList.remove('dragging');
+      const file = e.dataTransfer.files[0];
+      if (file && file.name.endsWith('.csv')) {
+        const dt = new DataTransfer();
+        dt.items.add(file);
+        document.getElementById('file-input').files = dt.files;
+        handleFileSelect({ target: { files: [file] } });
+      }
+    });
+
+    // ── Live metrics ─────────────────────────────────────────────────────
+    async function loadLiveMetrics() {
+      const btn = document.getElementById('btn-live-metrics');
+      btn.innerHTML = '<span class="spinner"></span> Running…';
+      btn.disabled = true;
+      try {
+        const res  = await fetch('/metrics');
+        const data = await res.json();
+        document.getElementById('metrics-output').textContent = JSON.stringify(data.metrics, null, 2);
+        showToast('📊 Metrics computed', 'success');
+      } catch (err) {
+        document.getElementById('metrics-output').textContent = 'Error: ' + err.message + '\n\nMake sure data/raw/input.csv exists.\nRun: python scripts/setup_data.py';
+        showToast('❌ ' + err.message, 'error');
+      } finally {
+        btn.innerHTML = 'Run Evaluation';
+        btn.disabled = false;
+      }
+    }
+
+    // ── Init ──────────────────────────────────────────────────────────────
+    loadQueueBadge();
   </script>
 </body>
 </html>

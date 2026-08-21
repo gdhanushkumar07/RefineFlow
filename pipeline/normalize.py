@@ -1,5 +1,5 @@
 import re
-from typing import Optional, Union, Dict
+from typing import Optional, Union, Dict, Tuple
 
 
 # Master UOM Standard Abbreviation Table

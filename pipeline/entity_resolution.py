@@ -101,9 +101,13 @@ class EntityResolutionEngine:
                 matched = self.master_mfrs[idx]
                 return matched["name"], matched.get("code") or code_part, "fuzzy", float(score)
 
-        # Fallback: Return extracted clean name and code
+        # Fallback: strip legal suffixes but preserve original casing
+        # Don't call .title() — it would turn "NIBCO" into "Nibco"
         clean_name = re.sub(LEGAL_SUFFIXES_REGEX, "", target_name, flags=re.IGNORECASE).strip()
-        clean_name = re.sub(r"\s+", " ", clean_name).title()
+        clean_name = re.sub(r"\s+", " ", clean_name).strip()
+        # Only apply title-case if the name is all-lowercase (indicates messy source data)
+        if clean_name == clean_name.lower():
+            clean_name = clean_name.title()
         return clean_name, code_part, "heuristic_cleaned", 75.0 if code_part else 60.0
 
     def resolve_brand(self, raw_brand: Optional[str], resolved_mfr_name: Optional[str] = None) -> Tuple[Optional[str], Optional[str], str, float]:
@@ -134,9 +138,11 @@ class EntityResolutionEngine:
                 matched = self.master_brands[idx]
                 return matched["name"], matched.get("code"), "fuzzy", float(score)
 
-        # Fallback: Strip trademark symbols and titlecase
+        # Fallback: strip trademark symbols, preserve original casing
         clean_brand = re.sub(TRADEMARK_SYMBOLS_REGEX, "", raw_brand).strip()
-        clean_brand = re.sub(r"\s+", " ", clean_brand).title()
+        clean_brand = re.sub(r"\s+", " ", clean_brand).strip()
+        if clean_brand == clean_brand.lower():
+            clean_brand = clean_brand.title()
         return clean_brand, None, "heuristic_cleaned", 70.0
 
     def resolve_entities(self, raw_mfr: Optional[str], raw_brand: Optional[str]) -> EntityMatchResult:
