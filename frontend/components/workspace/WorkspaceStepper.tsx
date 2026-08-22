@@ -23,28 +23,28 @@ export function WorkspaceStepper({
   ];
 
   return (
-    <div className="w-full bg-bg-surface/90 border border-border-subtle rounded-xl p-1.5 flex items-center justify-between overflow-x-auto gap-1">
+    <div className="w-full bg-white border border-warm-border rounded-full p-1.5 flex items-center justify-between overflow-x-auto gap-1 shadow-xs">
       {stages.map((stage, idx) => {
         const isActive = currentStage === stage.num;
         const isDone = isEnriched && stage.num < currentStage;
 
         return (
-          <div key={stage.num} className="flex items-center flex-1 min-w-[120px]">
+          <div key={stage.num} className="flex items-center flex-1 min-w-[110px]">
             <button
               onClick={() => onSelectStage(stage.num)}
-              className={`w-full py-2 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${
+              className={`w-full py-2 px-3 rounded-full text-xs font-semibold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
                 isActive
-                  ? "bg-accent-cyan/15 text-accent-cyan border border-accent-cyan/30 shadow-[0_0_15px_rgba(6,182,212,0.15)]"
+                  ? "bg-ink-primary text-white shadow-sm font-bold"
                   : isDone
-                  ? "text-accent-emerald hover:bg-white/[0.03]"
-                  : "text-text-muted hover:text-text-secondary hover:bg-white/[0.02]"
+                  ? "text-accent-emerald hover:bg-cream-surface font-semibold"
+                  : "text-ink-secondary hover:text-ink-primary hover:bg-cream-surface"
               }`}
             >
-              {isDone && <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />}
+              {isDone && <CheckCircle2 className="w-3.5 h-3.5 shrink-0 text-accent-emerald" />}
               <span>{stage.label}</span>
             </button>
             {idx < stages.length - 1 && (
-              <ChevronRight className="w-3.5 h-3.5 text-white/10 shrink-0 mx-1 hidden sm:block" />
+              <ChevronRight className="w-3.5 h-3.5 text-warm-border shrink-0 mx-1 hidden sm:block" />
             )}
           </div>
         );

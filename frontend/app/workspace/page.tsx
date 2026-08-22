@@ -99,13 +99,13 @@ function WorkspaceContent() {
     <div className="max-w-6xl mx-auto w-full px-4 sm:px-6 py-10 space-y-8">
       {/* Header */}
       <div className="space-y-1">
-        <span className="text-xs font-bold uppercase tracking-widest text-accent-cyan block">
-          Progressive Product Intelligence Console
+        <span className="text-xs font-bold uppercase tracking-widest text-gold-dark block font-mono">
+          EDITORIAL INTELLIGENCE CONSOLE
         </span>
-        <h1 className="text-2xl sm:text-4xl font-extrabold text-text-primary tracking-tight">
+        <h1 className="text-3xl sm:text-4xl font-extrabold text-ink-primary tracking-tight">
           Product Enrichment Workspace
         </h1>
-        <p className="text-xs text-text-muted mt-1">
+        <p className="text-xs text-ink-secondary mt-1">
           Progressive disclosure workspace transforming raw catalogue data into commerce-ready product intelligence.
         </p>
       </div>
@@ -118,7 +118,7 @@ function WorkspaceContent() {
       />
 
       {/* Main Workspace Card */}
-      <div className="p-6 sm:p-10 rounded-3xl bg-bg-surface/90 border border-border-subtle backdrop-blur-xl shadow-[0_25px_60px_rgba(0,0,0,0.6)] space-y-8">
+      <div className="p-7 sm:p-10 rounded-3xl bg-white border border-warm-border shadow-card space-y-8">
         {/* Preset Selector */}
         <PresetSelector
           presets={presets}
@@ -176,11 +176,11 @@ function WorkspaceContent() {
         )}
 
         {/* Stage Navigation Footer */}
-        <div className="pt-6 border-t border-border-subtle flex items-center justify-between">
+        <div className="pt-6 border-t border-warm-subtle flex items-center justify-between">
           <button
             onClick={() => setCurrentStage((prev) => Math.max(1, prev - 1))}
             disabled={currentStage === 1}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-semibold text-text-secondary hover:text-text-primary bg-white/[0.03] border border-border-subtle disabled:opacity-25 disabled:pointer-events-none transition-all cursor-pointer"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-semibold text-ink-secondary hover:text-ink-primary bg-cream-surface border border-warm-border hover:bg-cream-muted disabled:opacity-25 disabled:pointer-events-none transition-all cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Previous Stage</span>
@@ -190,7 +190,7 @@ function WorkspaceContent() {
             {currentStage < 6 ? (
               <button
                 onClick={() => setCurrentStage((prev) => Math.min(6, prev + 1))}
-                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-xs font-bold text-white bg-sky-600 border border-sky-400/40 hover:bg-sky-500 shadow-[0_0_20px_rgba(2,132,199,0.4)] transition-all cursor-pointer hover:scale-[1.02]"
+                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full text-xs font-bold text-white bg-ink-primary hover:bg-black shadow-sm transition-all cursor-pointer hover:scale-[1.02]"
               >
                 <span>Next Stage</span>
                 <ArrowRight className="w-4 h-4" />
@@ -198,7 +198,7 @@ function WorkspaceContent() {
             ) : (
               <button
                 onClick={() => setCurrentStage(1)}
-                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-xs font-bold text-accent-cyan bg-accent-cyan/10 border border-accent-cyan/30 hover:bg-accent-cyan/20 transition-all cursor-pointer"
+                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full text-xs font-bold text-ink-primary bg-gold-soft border border-gold-border hover:bg-gold/20 transition-all cursor-pointer"
               >
                 <span>Start New Product</span>
               </button>
@@ -227,8 +227,8 @@ export default function WorkspacePage() {
   return (
     <Suspense
       fallback={
-        <div className="p-16 text-center text-xs text-text-muted">
-          <RefreshCw className="w-8 h-8 text-accent-cyan animate-spin mx-auto mb-3" />
+        <div className="p-16 text-center text-xs text-ink-muted">
+          <RefreshCw className="w-8 h-8 text-gold animate-spin mx-auto mb-3" />
           <span>Loading Workspace...</span>
         </div>
       }

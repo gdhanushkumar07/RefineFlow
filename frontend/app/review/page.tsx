@@ -46,13 +46,13 @@ export default function ReviewQueuePage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1">
-          <span className="text-xs font-bold uppercase tracking-widest text-accent-cyan block">
-            Transparent Exception Management & HITL
+          <span className="text-xs font-bold uppercase tracking-widest text-gold-dark block font-mono">
+            HUMAN-IN-THE-LOOP EXCEPTION CONTROL
           </span>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-text-primary tracking-tight">
+          <h1 className="text-3xl sm:text-4xl font-extrabold text-ink-primary tracking-tight">
             Human Review Queue ({items.length - approvedIds.size} remaining)
           </h1>
-          <p className="text-xs text-text-muted mt-1">
+          <p className="text-xs text-ink-secondary mt-1">
             Items missing manufacturer or brand metadata in raw source inputs routed safely to human oversight.
           </p>
         </div>
@@ -60,7 +60,7 @@ export default function ReviewQueuePage() {
         <button
           onClick={loadQueue}
           disabled={isLoading}
-          className="self-start sm:self-auto inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold text-text-secondary hover:text-text-primary bg-white/[0.04] border border-border-subtle hover:bg-white/[0.08] transition-all cursor-pointer"
+          className="self-start sm:self-auto inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-semibold text-ink-primary bg-white border border-warm-border hover:bg-cream-surface transition-all cursor-pointer shadow-xs"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? "animate-spin" : ""}`} />
           <span>Refresh Queue</span>
@@ -69,12 +69,12 @@ export default function ReviewQueuePage() {
 
       {/* Zero State */}
       {items.length === approvedIds.size && !isLoading && (
-        <div className="p-12 rounded-3xl bg-bg-surface/60 border border-border-subtle text-center space-y-3">
+        <div className="p-16 rounded-3xl bg-white border border-warm-border text-center space-y-3 shadow-card">
           <CheckCircle2 className="w-10 h-10 text-accent-emerald mx-auto" />
-          <h3 className="text-base font-bold text-text-primary">
+          <h3 className="text-base font-bold text-ink-primary">
             Review Queue All Clear
           </h3>
-          <p className="text-xs text-text-muted max-w-sm mx-auto leading-relaxed">
+          <p className="text-xs text-ink-muted max-w-sm mx-auto leading-relaxed">
             All catalog exceptions have been verified and processed. Zero records require manual intervention.
           </p>
         </div>
@@ -89,31 +89,31 @@ export default function ReviewQueuePage() {
           return (
             <div
               key={idx}
-              className="p-6 rounded-3xl bg-bg-surface/90 border border-accent-amber/30 hover:border-accent-amber/60 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-6 shadow-[0_10px_30px_rgba(0,0,0,0.3)]"
+              className="p-7 rounded-3xl bg-white border border-warm-border hover:border-gold-border hover:shadow-subtle transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-6 shadow-xs"
             >
               <div className="space-y-3 max-w-2xl">
                 <div className="flex items-center gap-2.5">
-                  <div className="p-1.5 rounded-lg bg-accent-amber/10 text-accent-amber">
+                  <div className="p-2 rounded-xl bg-accent-roseBg text-accent-rose border border-accent-roseBorder">
                     <ShieldAlert className="w-4 h-4" />
                   </div>
-                  <span className="font-extrabold text-sm text-text-primary font-mono">
+                  <span className="font-extrabold text-sm text-ink-primary font-mono">
                     MPN: {rec.Mfg_Part_Num || "Unknown"}
                   </span>
                 </div>
 
-                <p className="text-xs text-text-secondary font-mono leading-relaxed">
+                <p className="text-xs text-ink-secondary font-mono leading-relaxed">
                   {rec.Part_Desc || "No description provided"}
                 </p>
 
-                <div className="p-3 rounded-xl bg-amber-500/[0.06] border border-amber-500/25 text-xs text-amber-300 font-mono">
+                <div className="p-3.5 rounded-2xl bg-accent-roseBg border border-accent-roseBorder text-xs text-accent-rose font-mono">
                   ⚠ {item.reasons && item.reasons.length > 0
                     ? item.reasons.join("; ")
                     : "Missing manufacturer in source catalog row (Part_Manuf = '-')"}
                 </div>
 
-                <div className="text-xs text-text-muted">
+                <div className="text-xs text-ink-muted">
                   Suggested Manufacturer Candidates:{" "}
-                  <span className="text-accent-sky font-semibold font-mono">
+                  <span className="text-gold-dark font-semibold font-mono">
                     {item.candidates?.manufacturer_candidates?.join(", ") ||
                       "NIBCO Inc, Apollo Valves, Charlotte Pipe"}
                   </span>
@@ -124,7 +124,7 @@ export default function ReviewQueuePage() {
               <div className="flex items-center gap-3 self-end sm:self-auto shrink-0">
                 <button
                   onClick={() => handleApprove(idx)}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-accent-emerald bg-accent-emerald/10 border border-accent-emerald/25 hover:bg-accent-emerald/20 transition-all cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold text-accent-emerald bg-accent-emeraldBg border border-accent-emeraldBorder hover:bg-accent-emerald/20 transition-all cursor-pointer"
                 >
                   <Check className="w-3.5 h-3.5" />
                   <span>Approve Override</span>
@@ -132,7 +132,7 @@ export default function ReviewQueuePage() {
 
                 <button
                   onClick={() => handleInspect(item)}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-sky-600 border border-sky-400/30 hover:bg-sky-500 shadow-[0_0_15px_rgba(2,132,199,0.3)] transition-all cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full text-xs font-bold text-white bg-ink-primary hover:bg-black shadow-sm transition-all cursor-pointer hover:scale-[1.02]"
                 >
                   <span>Inspect in Workspace</span>
                   <ArrowRight className="w-3.5 h-3.5" />

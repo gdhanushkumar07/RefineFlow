@@ -15,10 +15,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className="dark">
-      <body className="bg-bg-base text-text-primary min-h-screen flex flex-col antialiased selection:bg-accent-cyan/20 selection:text-accent-cyan">
+    <html lang="en">
+      <body className="bg-[#F6F3EC] text-ink-body min-h-screen flex flex-col antialiased selection:bg-gold/20 selection:text-gold-dark">
         <Navbar />
-        <div className="flex-1 flex flex-col">{children}</div>
+        <main className="flex-1 flex flex-col pt-6">{children}</main>
         <Footer />
       </body>
     </html>

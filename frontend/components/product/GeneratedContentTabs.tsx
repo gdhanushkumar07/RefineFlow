@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { EnrichedRecordFlat } from "@/lib/types";
-import { Copy, Check, Sparkles, AlertCircle } from "lucide-react";
+import { Copy, Check } from "lucide-react";
 
 interface GeneratedContentTabsProps {
   record: EnrichedRecordFlat;
@@ -32,18 +32,18 @@ export function GeneratedContentTabs({ record }: GeneratedContentTabsProps) {
   };
 
   return (
-    <div className="p-7 rounded-3xl bg-white/[0.02] border border-border-subtle space-y-6 flex flex-col justify-between">
+    <div className="p-8 sm:p-9 rounded-3xl bg-white border border-warm-border shadow-card space-y-6 flex flex-col justify-between">
       <div className="space-y-4">
         {/* Tab Navigation */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-2 border-b border-border-subtle">
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-2 border-b border-warm-subtle bg-cream-surface p-1.5 rounded-2xl border">
           {tabs.map((tab) => (
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id as any)}
-              className={`px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
+              className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
                 activeTab === tab.id
-                  ? "bg-accent-cyan/15 text-accent-cyan border border-accent-cyan/30 shadow-[0_0_12px_rgba(6,182,212,0.15)]"
-                  : "text-text-muted hover:text-text-secondary hover:bg-white/[0.03]"
+                  ? "bg-white text-ink-primary shadow-xs font-bold"
+                  : "text-ink-muted hover:text-ink-primary hover:bg-white/40"
               }`}
             >
               {tab.label}
@@ -54,13 +54,13 @@ export function GeneratedContentTabs({ record }: GeneratedContentTabsProps) {
         {/* Content Preview & Char Counter */}
         <div className="space-y-3">
           <div className="flex items-center justify-between text-xs">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-text-muted">
-              Commerce Field Output
+            <span className="text-[11px] font-bold uppercase tracking-wider text-ink-muted">
+              Generated Commerce Output
             </span>
             <div className="flex items-center gap-2">
               <span
                 className={`font-mono text-xs font-bold ${
-                  isOver ? "text-rose-400" : "text-emerald-400"
+                  isOver ? "text-accent-rose" : "text-accent-emerald"
                 }`}
               >
                 {charLen} / {current.max} characters
@@ -69,16 +69,16 @@ export function GeneratedContentTabs({ record }: GeneratedContentTabsProps) {
           </div>
 
           {/* Char Limit Bar */}
-          <div className="w-full h-1.5 rounded-full bg-white/[0.06] overflow-hidden">
+          <div className="w-full h-1.5 rounded-full bg-warm-border overflow-hidden">
             <div
               className={`h-full rounded-full transition-all ${
-                isOver ? "bg-rose-500" : "bg-emerald-500"
+                isOver ? "bg-accent-rose" : "bg-accent-emerald"
               }`}
               style={{ width: `${pct}%` }}
             />
           </div>
 
-          <div className="p-4 rounded-2xl bg-bg-base/90 border border-border-subtle font-mono text-xs text-text-primary leading-relaxed min-h-[110px]">
+          <div className="p-5 rounded-2xl bg-cream-surface border border-warm-border font-mono text-xs text-ink-primary leading-relaxed min-h-[120px]">
             {current.val || "(Empty field value)"}
           </div>
         </div>
@@ -88,12 +88,12 @@ export function GeneratedContentTabs({ record }: GeneratedContentTabsProps) {
       <div className="flex justify-end pt-2">
         <button
           onClick={handleCopy}
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold text-accent-sky bg-accent-sky/10 border border-accent-sky/25 hover:bg-accent-sky/20 transition-all cursor-pointer shadow-[0_0_15px_rgba(56,189,248,0.15)]"
+          className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full text-xs font-bold text-white bg-ink-primary hover:bg-black transition-all cursor-pointer shadow-sm hover:scale-[1.02]"
         >
           {copied ? (
             <Check className="w-4 h-4 text-accent-emerald" />
           ) : (
-            <Copy className="w-4 h-4" />
+            <Copy className="w-4 h-4 text-gold-light" />
           )}
           <span>{copied ? "Copied to Clipboard!" : "Copy Active Description"}</span>
         </button>

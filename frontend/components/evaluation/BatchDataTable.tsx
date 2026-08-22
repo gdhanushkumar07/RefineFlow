@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { EnrichedRecordFlat } from "@/lib/types";
 import { useRouter } from "next/navigation";
-import { Search, ArrowUpRight, ExternalLink } from "lucide-react";
+import { Search } from "lucide-react";
 
 interface BatchDataTableProps {
   records: EnrichedRecordFlat[];
@@ -32,26 +32,29 @@ export function BatchDataTable({ records }: BatchDataTableProps) {
   };
 
   return (
-    <div className="rounded-3xl bg-bg-surface/90 border border-border-subtle overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.5)]">
+    <div className="rounded-3xl bg-white border border-warm-border overflow-hidden shadow-card">
       {/* Search Header */}
-      <div className="p-6 border-b border-border-subtle flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="p-6 border-b border-warm-subtle flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h3 className="text-sm font-bold uppercase tracking-wider text-text-primary">
-            Recent Catalog Evaluation Stream ({filteredRecords.length} records)
+          <span className="text-[10px] font-bold font-mono tracking-widest uppercase text-gold-dark block">
+            BATCH DATA STREAM
+          </span>
+          <h3 className="text-sm font-bold uppercase tracking-wider text-ink-primary">
+            Catalog Evaluation Stream ({filteredRecords.length} records)
           </h3>
-          <p className="text-xs text-text-muted mt-0.5">
+          <p className="text-xs text-ink-muted mt-0.5">
             Click any record to inspect and test in the 6-stage enrichment workspace.
           </p>
         </div>
 
         <div className="relative w-full sm:w-72">
-          <Search className="w-4 h-4 text-text-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-ink-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search MPN, description, mfr..."
-            className="w-full bg-bg-base/90 border border-border-subtle focus:border-accent-cyan rounded-xl pl-10 pr-4 py-2 text-xs font-mono text-text-primary focus:outline-none focus:ring-1 focus:ring-accent-cyan transition-all"
+            className="w-full bg-cream-surface border border-warm-border focus:border-gold-dark rounded-full pl-10 pr-4 py-2 text-xs font-mono text-ink-primary focus:outline-none focus:ring-1 focus:ring-gold-dark transition-all shadow-xs"
           />
         </div>
       </div>
@@ -59,7 +62,7 @@ export function BatchDataTable({ records }: BatchDataTableProps) {
       {/* Table Container */}
       <div className="overflow-x-auto max-h-[550px]">
         <table className="w-full text-left text-xs border-collapse">
-          <thead className="bg-bg-base/95 sticky top-0 z-10 text-[11px] font-bold uppercase text-text-muted border-b border-border-subtle backdrop-blur-md">
+          <thead className="bg-cream-surface sticky top-0 z-10 text-[11px] font-bold uppercase text-ink-muted border-b border-warm-border">
             <tr>
               <th className="py-3.5 px-5">#</th>
               <th className="py-3.5 px-5">MPN</th>
@@ -70,31 +73,31 @@ export function BatchDataTable({ records }: BatchDataTableProps) {
               <th className="py-3.5 px-5">Status</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-white/[0.03]">
+          <tbody className="divide-y divide-warm-subtle">
             {filteredRecords.map((rec, idx) => {
               const isVer = (rec.ENRICHMENT_STATUS || "VERIFIED") === "VERIFIED";
               return (
                 <tr
                   key={idx}
                   onClick={() => handleRowClick(rec)}
-                  className="hover:bg-accent-sky/[0.05] transition-colors cursor-pointer group"
+                  className="hover:bg-cream-surface transition-colors cursor-pointer group"
                 >
-                  <td className="py-3.5 px-5 font-mono text-text-muted">{idx + 1}</td>
-                  <td className="py-3.5 px-5 font-mono font-bold text-accent-sky group-hover:text-white transition-colors">
+                  <td className="py-3.5 px-5 font-mono text-ink-muted">{idx + 1}</td>
+                  <td className="py-3.5 px-5 font-mono font-bold text-ink-primary group-hover:text-gold-dark transition-colors">
                     {rec.Mfg_Part_Num || "-"}
                   </td>
-                  <td className="py-3.5 px-5 max-w-sm truncate text-text-secondary">
+                  <td className="py-3.5 px-5 max-w-sm truncate text-ink-secondary">
                     {rec.Part_Desc || "-"}
                   </td>
-                  <td className="py-3.5 px-5 font-semibold text-text-primary">
+                  <td className="py-3.5 px-5 font-semibold text-ink-primary">
                     {rec.MANUFACTURER_NAME || "-"}
                   </td>
-                  <td className="py-3.5 px-5 text-[11px] text-accent-cyan font-mono">
+                  <td className="py-3.5 px-5 text-[11px] text-ink-muted font-mono">
                     {rec.Classpath || "-"}
                   </td>
                   <td
                     className={`py-3.5 px-5 font-mono font-bold ${
-                      isVer ? "text-accent-emerald" : "text-accent-amber"
+                      isVer ? "text-accent-emerald" : "text-gold-dark"
                     }`}
                   >
                     {Math.round(rec.QUALITY_SCORE || 100)}
@@ -103,8 +106,8 @@ export function BatchDataTable({ records }: BatchDataTableProps) {
                     <span
                       className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-[10px] font-bold font-mono uppercase ${
                         isVer
-                          ? "bg-accent-emerald/10 text-accent-emerald border border-accent-emerald/25"
-                          : "bg-accent-amber/10 text-accent-amber border border-accent-amber/25"
+                          ? "bg-accent-emeraldBg text-accent-emerald border border-accent-emeraldBorder"
+                          : "bg-gold-soft text-gold-dark border border-gold-border"
                       }`}
                     >
                       {rec.ENRICHMENT_STATUS || "VERIFIED"}

@@ -1,9 +1,8 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { X, ShieldCheck, CheckCircle2, Sparkles, Sliders } from "lucide-react";
+import { X, ShieldCheck, CheckCircle2, Sliders, HelpCircle } from "lucide-react";
 import { ExtractedAttributeValue } from "@/lib/types";
-import { formatConfidence } from "@/lib/utils";
 
 interface AttributeInspectorProps {
   attrKey: string | null;
@@ -21,32 +20,32 @@ export function AttributeInspector({
   const confPct = Math.round(attr.confidence * 100);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm animate-in fade-in duration-200">
       <motion.div
-        initial={{ opacity: 0, scale: 0.95, y: 10 }}
+        initial={{ opacity: 0, scale: 0.96, y: 8 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
-        exit={{ opacity: 0, scale: 0.95, y: 10 }}
-        className="w-full max-w-xl bg-bg-surface border border-accent-cyan/40 rounded-2xl p-6 sm:p-8 shadow-[0_25px_60px_rgba(0,0,0,0.9)] space-y-6 relative"
+        exit={{ opacity: 0, scale: 0.96, y: 8 }}
+        className="w-full max-w-xl bg-white border border-warm-border rounded-3xl p-7 sm:p-9 shadow-elevated space-y-6 relative text-ink-primary"
       >
         {/* Header */}
-        <div className="flex items-center justify-between pb-4 border-b border-border-subtle">
-          <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-accent-cyan/10 text-accent-cyan">
+        <div className="flex items-center justify-between pb-4 border-b border-warm-subtle">
+          <div className="flex items-center gap-3">
+            <div className="p-2.5 rounded-2xl bg-gold-soft text-gold-dark border border-gold-border">
               <ShieldCheck className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-base font-extrabold text-text-primary">
-                Explainable Attribute Audit Trace
+              <span className="text-[10px] font-bold font-mono tracking-widest uppercase text-gold-dark block">
+                EXPLAINABILITY AUDIT
+              </span>
+              <h3 className="text-base font-extrabold text-ink-primary">
+                Attribute Decision Trace
               </h3>
-              <p className="text-xs text-text-muted mt-0.5">
-                Deterministic decision log & domain validation rule
-              </p>
             </div>
           </div>
 
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-text-muted hover:text-text-primary hover:bg-white/[0.06] transition-colors"
+            className="p-2 rounded-full text-ink-muted hover:text-ink-primary hover:bg-cream-surface transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -56,10 +55,10 @@ export function AttributeInspector({
         <div className="space-y-5 text-xs">
           {/* Target Attribute */}
           <div>
-            <span className="text-[11px] font-bold uppercase tracking-wider text-text-muted block mb-1">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-ink-muted block mb-1">
               Target Attribute
             </span>
-            <div className="p-3 rounded-xl bg-bg-base border border-border-subtle font-extrabold text-sm text-accent-sky">
+            <div className="p-3.5 rounded-2xl bg-cream-surface border border-warm-border font-extrabold text-sm text-ink-primary">
               {attrKey}
             </div>
           </div>
@@ -67,19 +66,19 @@ export function AttributeInspector({
           {/* Raw vs Normalized Diff Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <span className="text-[11px] font-bold uppercase tracking-wider text-text-muted block mb-1">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-ink-muted block mb-1">
                 Raw Input Token
               </span>
-              <div className="p-3 rounded-xl bg-rose-500/[0.06] border border-rose-500/25 font-mono text-rose-400 font-bold">
-                {attr.raw_token || "(none)"}
+              <div className="p-3.5 rounded-2xl bg-accent-roseBg border border-accent-roseBorder font-mono text-accent-rose font-bold">
+                {attr.raw_token || attr.value || "(none)"}
               </div>
             </div>
 
             <div>
-              <span className="text-[11px] font-bold uppercase tracking-wider text-text-muted block mb-1">
-                Canonical Normalized Value
+              <span className="text-[11px] font-bold uppercase tracking-wider text-ink-muted block mb-1">
+                Canonical Refined Value
               </span>
-              <div className="p-3 rounded-xl bg-emerald-500/[0.06] border border-emerald-500/30 font-mono text-emerald-400 font-extrabold flex items-center justify-between">
+              <div className="p-3.5 rounded-2xl bg-accent-emeraldBg border border-accent-emeraldBorder font-mono text-accent-emerald font-extrabold flex items-center justify-between">
                 <span>{attr.formatted_value || attr.value}</span>
                 <CheckCircle2 className="w-4 h-4 text-accent-emerald" />
               </div>
@@ -87,18 +86,18 @@ export function AttributeInspector({
           </div>
 
           {/* Confidence Progress Bar */}
-          <div className="p-4 rounded-xl bg-bg-base border border-border-subtle space-y-2">
+          <div className="p-4 rounded-2xl bg-cream-surface border border-warm-border space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-text-muted">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-ink-muted">
                 Engine Confidence Score
               </span>
               <span className="font-mono font-bold text-accent-emerald">
                 {confPct}% (Verified)
               </span>
             </div>
-            <div className="w-full h-2 rounded-full bg-white/[0.06] overflow-hidden">
+            <div className="w-full h-2 rounded-full bg-warm-border overflow-hidden">
               <div
-                className="h-full bg-gradient-to-r from-accent-cyan to-accent-emerald rounded-full"
+                className="h-full bg-accent-emerald rounded-full"
                 style={{ width: `${confPct}%` }}
               />
             </div>
@@ -106,20 +105,20 @@ export function AttributeInspector({
 
           {/* Rule Applied */}
           <div>
-            <span className="text-[11px] font-bold uppercase tracking-wider text-text-muted block mb-1">
-              Controlled Vocabulary / Rule Applied
+            <span className="text-[11px] font-bold uppercase tracking-wider text-ink-muted block mb-1">
+              Controlled Vocabulary / Normalization Rule
             </span>
-            <div className="p-3 rounded-xl bg-bg-base border border-border-subtle font-mono text-text-secondary">
+            <div className="p-3.5 rounded-2xl bg-cream-surface border border-warm-border font-mono text-ink-secondary">
               {attr.rule_applied || "Direct LOV domain match"}
             </div>
           </div>
 
-          {/* Reasoning */}
+          {/* Explainable Reasoning */}
           <div>
-            <span className="text-[11px] font-bold uppercase tracking-wider text-text-muted block mb-1">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-ink-muted block mb-1">
               Explainable Reasoning
             </span>
-            <div className="p-4 rounded-xl bg-accent-cyan/[0.06] border border-accent-cyan/30 text-text-primary text-xs leading-relaxed">
+            <div className="p-4 rounded-2xl bg-gold-soft border border-gold-border text-ink-body text-xs leading-relaxed">
               {attr.why_explanation ||
                 "Derived from raw input using controlled LOV terminology and validated against reference domain."}
             </div>
@@ -130,7 +129,7 @@ export function AttributeInspector({
         <div className="flex justify-end pt-2">
           <button
             onClick={onClose}
-            className="px-5 py-2 rounded-xl text-xs font-semibold text-text-secondary bg-white/[0.04] border border-border-subtle hover:bg-white/[0.08] hover:text-text-primary transition-all"
+            className="px-6 py-2 rounded-full text-xs font-semibold text-ink-primary bg-cream-surface border border-warm-border hover:bg-cream-muted transition-all cursor-pointer"
           >
             Close Inspector
           </button>

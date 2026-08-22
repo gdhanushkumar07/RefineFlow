@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { ArrowRight, Database, Search, ShieldCheck, Cpu, Sliders, CheckCircle2 } from "lucide-react";
+import { ArrowRight, Database, Search, Cpu, ShieldCheck, Sliders, CheckCircle2 } from "lucide-react";
 import Link from "next/link";
 
 export function SystemPipelineFlow() {
@@ -9,21 +9,21 @@ export function SystemPipelineFlow() {
     {
       num: "01",
       title: "Raw Input",
-      desc: "Cleans synthetic nulls & placeholders",
+      desc: "Strips synthetic nulls & placeholders",
       icon: Database,
-      tag: "CLEAN",
+      tag: "RAW",
     },
     {
       num: "02",
       title: "5-Tier Resolve",
-      desc: "Matches canonical master entities",
+      desc: "Matches master mfrs & brands",
       icon: Search,
       tag: "ENTITIES",
     },
     {
       num: "03",
-      title: "Classification",
-      desc: "Enforces strict catalog taxonomy",
+      title: "Classify",
+      desc: "Strict catalog classpath domain",
       icon: Cpu,
       tag: "TAXONOMY",
     },
@@ -39,31 +39,29 @@ export function SystemPipelineFlow() {
       title: "Normalizer",
       desc: "100% deterministic fractions & UOM",
       icon: Sliders,
-      tag: "STANDARDS",
+      tag: "REFINE",
     },
     {
       num: "06",
       title: "Commerce Ready",
       desc: "6-factor score & formula descriptions",
       icon: CheckCircle2,
-      tag: "VERIFIED",
+      tag: "READY",
     },
   ];
 
   return (
-    <div className="w-full max-w-5xl mx-auto mt-8 p-6 sm:p-8 rounded-2xl bg-bg-surface/80 border border-border-subtle backdrop-blur-xl relative overflow-hidden shadow-[0_20px_60px_rgba(0,0,0,0.6)]">
-      <div className="absolute top-0 left-1/4 right-1/4 h-[1px] bg-gradient-to-r from-transparent via-accent-cyan to-transparent" />
-      
-      <div className="flex items-center justify-between mb-6 pb-4 border-b border-border-subtle">
-        <div className="flex items-center gap-2.5">
-          <div className="w-2 h-2 rounded-full bg-accent-emerald shadow-[0_0_8px_#10b981]" />
-          <span className="text-xs font-bold tracking-wider uppercase text-text-secondary">
-            System Architecture Flow
+    <div className="w-full max-w-5xl mx-auto mt-10 p-6 sm:p-8 rounded-3xl bg-white border border-warm-border shadow-card relative">
+      <div className="flex items-center justify-between mb-6 pb-4 border-b border-warm-subtle">
+        <div className="flex items-center gap-2">
+          <div className="w-2 h-2 rounded-full bg-accent-emerald" />
+          <span className="text-[11px] font-bold tracking-widest uppercase text-ink-muted">
+            End-To-End Product Intelligence Flow
           </span>
         </div>
         <Link
           href="/workspace"
-          className="text-xs font-semibold text-accent-sky hover:text-white flex items-center gap-1 transition-colors"
+          className="text-xs font-semibold text-gold-dark hover:text-ink-primary flex items-center gap-1 transition-colors"
         >
           <span>Open Interactive Workspace</span>
           <ArrowRight className="w-3.5 h-3.5" />
@@ -76,26 +74,26 @@ export function SystemPipelineFlow() {
           return (
             <motion.div
               key={s.num}
-              initial={{ opacity: 0, y: 12 }}
+              initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: idx * 0.08 }}
-              className="p-3.5 rounded-xl bg-white/[0.02] border border-border-subtle hover:border-accent-cyan/40 hover:bg-accent-cyan/[0.04] transition-all flex flex-col justify-between gap-3 group"
+              transition={{ delay: idx * 0.06 }}
+              className="p-4 rounded-2xl bg-cream-surface border border-warm-subtle hover:border-gold-border hover:bg-white transition-all flex flex-col justify-between gap-3 text-left group shadow-xs"
             >
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-bold font-mono text-accent-cyan">
+                <span className="text-[11px] font-mono font-bold text-gold-dark">
                   {s.num}
                 </span>
-                <span className="text-[9px] font-bold tracking-wider px-1.5 py-0.5 rounded bg-white/[0.05] text-text-muted group-hover:text-accent-sky">
+                <span className="text-[9px] font-bold tracking-wider uppercase px-1.5 py-0.5 rounded bg-white text-ink-muted border border-warm-border group-hover:text-gold-dark group-hover:border-gold-border">
                   {s.tag}
                 </span>
               </div>
 
               <div>
-                <div className="flex items-center gap-1.5 text-xs font-bold text-text-primary mb-1">
-                  <Icon className="w-3.5 h-3.5 text-accent-sky shrink-0" />
+                <div className="flex items-center gap-1.5 text-xs font-bold text-ink-primary mb-1">
+                  <Icon className="w-3.5 h-3.5 text-gold-dark shrink-0" />
                   <span>{s.title}</span>
                 </div>
-                <p className="text-[11px] text-text-muted leading-relaxed">
+                <p className="text-[11px] text-ink-muted leading-relaxed">
                   {s.desc}
                 </p>
               </div>
