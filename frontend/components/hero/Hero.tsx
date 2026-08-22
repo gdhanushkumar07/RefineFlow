@@ -42,7 +42,7 @@ export function Hero() {
           className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3 rounded-full text-xs font-bold text-ink-primary bg-white border border-warm-border hover:bg-cream-surface hover:border-ink-muted shadow-subtle transition-all cursor-pointer"
         >
           <BarChart3 className="w-4 h-4 text-gold-dark" />
-          <span>Explore 200-Item Evaluation</span>
+          <span>Explore Catalog Evaluation</span>
         </Link>
       </div>
 

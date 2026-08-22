@@ -49,7 +49,7 @@ class ProductEnrichmentPipeline:
     def __init__(self, master_mfrs: Optional[list] = None, master_brands: Optional[list] = None):
         self.entity_engine = EntityResolutionEngine(master_mfrs=master_mfrs, master_brands=master_brands)
 
-    def process_row(self, raw_row: Dict[str, Any], row_idx: int = 0) -> EnrichedProductRecord:
+    def process_row(self, raw_row: Dict[str, Any], row_idx: int = 0, custom_mapping: Optional[Dict[str, str]] = None) -> EnrichedProductRecord:
         """
         Executes complete 11-stage Product Intelligence Enrichment Pipeline:
         1. Input cleaning & placeholder removal
@@ -68,7 +68,7 @@ class ProductEnrichmentPipeline:
 
         # Stage 1: Input Cleaner
         t0 = time.perf_counter()
-        cleaned = clean_input_row(raw_row)
+        cleaned = clean_input_row(raw_row, custom_mapping=custom_mapping)
         d1 = round((time.perf_counter() - t0) * 1000, 2)
         stage_traces.append(PipelineStageTrace(
             stage_id=1, stage_name="Input Cleaner", detail="Stripped synthetic nulls and normalized whitespace", duration_ms=d1
@@ -216,7 +216,7 @@ class ProductEnrichmentPipeline:
             stage_traces=stage_traces,
         )
 
-    def process_batch(self, raw_rows: List[Dict[str, Any]]) -> Dict[str, Any]:
+    def process_batch(self, raw_rows: List[Dict[str, Any]], custom_mapping: Optional[Dict[str, str]] = None) -> Dict[str, Any]:
         """
         Processes a batch of raw product rows with individual error isolation.
         Ensures a single malformed row does not crash the entire batch.
@@ -232,7 +232,7 @@ class ProductEnrichmentPipeline:
 
         for idx, row in enumerate(raw_rows):
             try:
-                rec = self.process_row(row, row_idx=idx)
+                rec = self.process_row(row, row_idx=idx, custom_mapping=custom_mapping)
                 flat = rec.flat_record
                 score = rec.validation.quality_score
                 scores.append(score)

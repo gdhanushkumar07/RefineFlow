@@ -1,3 +1,48 @@
+export interface ColumnMapping {
+  mpn?: string | null;
+  description?: string | null;
+  manufacturer?: string | null;
+  brand?: string | null;
+}
+
+export interface DatasetMetadata {
+  id: string;
+  name: string;
+  filename: string;
+  filepath: string;
+  file_format: string; // CSV or XLSX
+  sheet_names?: string[];
+  selected_sheet?: string | null;
+  role: string; // PRODUCT_INPUT, REFERENCE_MASTER, GROUND_TRUTH, LOOKUP
+  total_rows: number;
+  columns: string[];
+  recognized_mapping: ColumnMapping;
+  schema_confidence: number;
+  has_ground_truth: boolean;
+  ground_truth_path?: string | null;
+  detected_category: string;
+  is_demo: boolean;
+  created_at?: string;
+}
+
+export interface DatasetPreviewResponse {
+  metadata: DatasetMetadata;
+  preview_rows: Record<string, any>[];
+  columns: string[];
+  mapping: ColumnMapping;
+}
+
+export interface ReferenceItem {
+  id: string;
+  name: string;
+  filename: string;
+  type: string;
+  category: string;
+  records_count: number;
+  status: string; // LOADED, NOT_FOUND
+  description: string;
+}
+
 export interface ProductInputRow {
   Mfg_Part_Num?: string | null;
   Part_Desc?: string | null;
@@ -5,6 +50,7 @@ export interface ProductInputRow {
   Unilog_Brand?: string | null;
   DIB_Brand?: string | null;
   Part_Manuf?: string | null;
+  [key: string]: any;
 }
 
 export interface PresetItem {
@@ -14,155 +60,155 @@ export interface PresetItem {
   row: ProductInputRow;
 }
 
-export interface ExtractedAttributeValue {
-  value: string | null;
-  raw_token: string | null;
-  uom: string | null;
-  formatted_value: string | null;
-  source: string;
+export interface CleanedRowData {
+  raw_row: Record<string, any>;
+  mfg_part_num?: string | null;
+  part_desc?: string | null;
+  e1_brand?: string | null;
+  unilog_brand?: string | null;
+  dib_brand?: string | null;
+  part_manuf?: string | null;
+  brand_candidate_raw?: string | null;
+}
+
+export interface ParsedHintsData {
+  mpn?: string | null;
+  size_fraction?: string | null;
+  size_decimal?: number | null;
+  material_guess?: string | null;
+  product_type_guess?: string | null;
+  connection_types: string[];
+  angle?: string | null;
+}
+
+export interface EntityResolutionData {
+  manufacturer_name: string;
+  manufacturer_code?: string | null;
+  brand_name: string;
+  mfr_confidence: number;
+  brand_confidence: number;
+  mfr_match_method: string;
+  brand_match_method: string;
+}
+
+export interface ClassificationData {
+  classpath: string;
+  category: string;
   confidence: number;
-  is_valid_lov: boolean;
-  rule_applied: string;
-  candidates: string[];
-  why_explanation: string;
+  is_verified_classpath: boolean;
 }
 
 export interface EvidenceChunk {
-  chunk_id: string;
   text: string;
-  source_url: string;
-  confidence: number;
-}
-
-export interface EvidenceCitation {
-  attribute: string;
-  value: string;
-  source_type: string;
-  source_url: string;
-  evidence_text: string;
+  attributes_supported: string[];
   confidence: number;
 }
 
 export interface EvidenceResult {
-  evidence_status: "verified" | "unverified" | "none";
-  source_url: string | null;
+  source_url?: string | null;
+  evidence_status: string;
   chunks: EvidenceChunk[];
-  extracted_evidence_attributes: Record<string, string>;
-  attribute_citations: EvidenceCitation[];
+  cited_attributes: Record<string, string>;
+  search_query?: string | null;
 }
 
-export interface EntityResolution {
-  manufacturer_name: string | null;
-  manufacturer_code: string | null;
-  brand_name: string | null;
-  brand_code: string | null;
-  mfr_match_method: string;
-  mfr_match_score: number;
-  brand_match_method: string;
-  brand_match_score: number;
-}
-
-export interface ClassificationResult {
-  dept: string;
-  class_name: string;
-  fine: string;
-  classpath: string;
+export interface ExtractedAttributeValue {
+  value: string;
   confidence: number;
-  candidate_paths: string[];
+  source: string;
+  raw_token?: string | null;
+  uom?: string | null;
+  formatted_value?: string | null;
+  is_valid_lov: boolean;
+  rule_applied?: string | null;
+  why_explanation?: string | null;
 }
 
-export interface GeneratedContent {
+export interface GeneratedContentData {
   product_name: string;
-  invoice_desc: string;
-  mobile_desc: string;
   short_desc: string;
-  long_desc1?: string;
-  marketing_description?: string;
-  item_features?: string[];
-  consistency_passed: boolean;
-  consistency_flags: string[];
+  mobile_desc: string;
+  invoice_desc: string;
+  long_desc: string;
+  format_compliance: boolean;
+  hallucination_check_passed: boolean;
+  inconsistencies: string[];
 }
 
 export interface StructuredValidationError {
   field: string;
-  status: "PASS" | "FAIL" | "WARN";
-  value: string | null;
   reason: string;
-  suggested_values: string[];
+  severity: "critical" | "warning" | "info";
 }
 
 export interface QualityScoreBreakdown {
-  completeness: number;
-  lov_compliance: number;
   entity_resolution: number;
+  lov_compliance: number;
   evidence: number;
   format: number;
   content_consistency: number;
 }
 
-export interface PipelineStageTrace {
-  stage_id: number;
-  stage_name: string;
-  status: string;
-  detail: string;
-  duration_ms: number;
+export interface ValidationReport {
+  status: "VERIFIED" | "HUMAN_REVIEW_REQUIRED" | "FAILED";
+  quality_score: number;
+  reasons: string[];
+  structured_errors: StructuredValidationError[];
+  breakdown: QualityScoreBreakdown;
 }
 
 export interface EnrichedRecordFlat {
-  Mfg_Part_Num?: string;
   Part_Desc?: string;
+  Mfg_Part_Num?: string;
+  Part_Manuf?: string;
+  Classpath?: string;
+  "Product Name"?: string;
+  SHORT_DESC?: string;
+  MOBILE_DESC?: string;
+  INVOICE_DESC?: string;
+  LONG_DESC1?: string;
   MANUFACTURER_NAME?: string;
   MANUFACTURER_CODE?: string;
   BRAND_NAME?: string;
-  BRAND_CODE?: string;
-  MANUFACTURER_PART_NUMBER?: string;
-  Dept?: string;
-  Class?: string;
-  Fine?: string;
-  Classpath?: string;
-  "Product Name"?: string;
-  INVOICE_DESC?: string;
-  MOBILE_DESC?: string;
-  SHORT_DESC?: string;
-  LONG_DESC1?: string;
-  MARKETING_DESCRIPTION?: string;
   "Fitting Type"?: string;
-  Material?: string;
-  "Connection Type"?: string;
   "Connection Size"?: string;
-  "Pressure Rating"?: string;
-  "End Type"?: string;
-  "Faucet Type"?: string;
-  "Flow Rate"?: string;
-  QUALITY_SCORE?: number;
+  "Connection Type"?: string;
+  Material?: string;
+  Angle?: string;
   ENRICHMENT_STATUS?: "VERIFIED" | "HUMAN_REVIEW_REQUIRED" | "FAILED";
-  REVIEW_REASONS?: string;
+  QUALITY_SCORE?: number;
   [key: string]: any;
 }
 
+export interface PipelineDetails {
+  cleaned: CleanedRowData;
+  parsed_hints: ParsedHintsData;
+  entity_resolution: EntityResolutionData;
+  classification: ClassificationData;
+  evidence: EvidenceResult;
+  extracted_attributes: Record<string, ExtractedAttributeValue>;
+  generated_content: GeneratedContentData;
+  validation: ValidationReport;
+}
+
 export interface EnrichmentResponse {
-  status: "success" | "error";
+  status: string;
   quality_score: number;
   enrichment_status: "VERIFIED" | "HUMAN_REVIEW_REQUIRED" | "FAILED";
   reasons: string[];
   structured_errors: StructuredValidationError[];
   quality_breakdown: QualityScoreBreakdown;
-  stage_traces: PipelineStageTrace[];
   enriched_record: EnrichedRecordFlat;
-  pipeline_details: {
-    cleaned: any;
-    parsed_hints: any;
-    entity_resolution: EntityResolution;
-    classification: ClassificationResult;
-    evidence: EvidenceResult;
-    extracted_attributes: Record<string, ExtractedAttributeValue>;
-    generated_content: GeneratedContent;
-    validation: any;
-  };
+  pipeline_details: PipelineDetails;
 }
 
 export interface BatchResponse {
   status: string;
+  dataset_id?: string;
+  dataset_name?: string;
+  total_available_rows?: number;
+  has_ground_truth?: boolean;
+  detected_category?: string;
   total_processed: number;
   verified_count: number;
   review_required_count: number;
@@ -182,49 +228,7 @@ export interface ReviewQueueItem {
   reasons: string[];
   structured_errors: StructuredValidationError[];
   candidates?: {
-    manufacturer_candidates: string[];
-    brand_candidates: string[];
-  };
-}
-
-export interface ReviewQueueResponse {
-  queue_count: number;
-  items: ReviewQueueItem[];
-}
-
-export interface MetricsReportData {
-  total_rows_evaluated: number;
-  manufacturer_accuracy: number;
-  manufacturer_exact_match_rate: number;
-  brand_accuracy: number;
-  brand_exact_match_rate: number;
-  classification_accuracy: number;
-  lov_compliance_rate: number;
-  uom_compliance_rate: number;
-  char_limit_compliance: number;
-  average_quality_score: number;
-  verified_rate: number;
-  human_review_rate: number;
-  top_errors: Record<string, number>;
-  failure_examples: Array<{
-    category: string;
-    raw_input: string;
-    expected: string;
-    predicted: string;
-    why_failed: string;
-    fix: string;
-  }>;
-}
-
-export interface HealthResponse {
-  status: string;
-  service: string;
-  supported_categories: string[];
-  primary_demo_category: string;
-  version: string;
-  engines: {
-    ai_engine: string;
-    reference_data: string;
-    evidence_engine: string;
+    manufacturer_candidates?: string[];
+    brand_candidates?: string[];
   };
 }

@@ -1,5 +1,5 @@
 import re
-from typing import Dict, Any, Optional
+from typing import Dict, Any, Optional, List
 from pydantic import BaseModel, Field
 
 
@@ -30,6 +30,30 @@ PLACEHOLDER_PATTERNS = [
     r"^--$",
 ]
 
+# Canonical Aliases for Universal Schema Recognition
+MPN_ALIASES = [
+    "Mfg_Part_Num", "Part Number", "Part_Number", "Part_No", "PartNo", "MPN",
+    "Item Number", "Item_Number", "Item_Code", "ItemCode", "SKU", "Catalog Number",
+    "Catalog_Number", "PartNum", "mfg_part_num", "part_number", "item_number", "sku"
+]
+
+DESC_ALIASES = [
+    "Part_Desc", "Part Description", "Description", "Product Description",
+    "Product_Description", "Item Description", "Item_Description", "Title",
+    "Product_Title", "PartDesc", "part_desc", "description", "product_description"
+]
+
+MANUF_ALIASES = [
+    "Part_Manuf", "Part Manufacturer", "Manufacturer", "Manufacturer Name",
+    "Manufacturer_Name", "Maker", "Vendor", "Mfr", "Manuf", "Mfg_Name", "Mfg",
+    "part_manuf", "manufacturer", "vendor", "mfr"
+]
+
+BRAND_ALIASES = [
+    "DIB_Brand", "E1_Brand", "Unilog_Brand", "Brand", "Brand Name", "Brand_Name",
+    "Trademark", "brand", "brand_name", "dib_brand"
+]
+
 
 def clean_text_field(val: Any) -> Optional[str]:
     """
@@ -43,7 +67,7 @@ def clean_text_field(val: Any) -> Optional[str]:
         return None
 
     text = str(val).strip()
-    if not text:
+    if not text or text.lower() == "nan":
         return None
 
     # Replace tabs, newlines, multiple spaces with single space
@@ -57,18 +81,54 @@ def clean_text_field(val: Any) -> Optional[str]:
     return text
 
 
-def clean_input_row(row: Dict[str, Any]) -> CleanedRow:
+def find_field_by_aliases(row: Dict[str, Any], aliases: List[str]) -> Optional[Any]:
     """
-    Stage 1 — Input Cleaner.
-    Transforms raw CSV row dict into structured CleanedRow.
+    Helper to look up a field in a dictionary using a prioritized list of aliases (case-insensitive fallback).
+    """
+    # 1. Exact match
+    for alias in aliases:
+        if alias in row and row[alias] is not None:
+            return row[alias]
+
+    # 2. Case-insensitive key match
+    lower_map = {k.lower().strip(): v for k, v in row.items()}
+    for alias in aliases:
+        lower_alias = alias.lower().strip()
+        if lower_alias in lower_map and lower_map[lower_alias] is not None:
+            return lower_map[lower_alias]
+
+    return None
+
+
+def clean_input_row(row: Dict[str, Any], custom_mapping: Optional[Dict[str, str]] = None) -> CleanedRow:
+    """
+    Stage 1 — Input Cleaner (Data-Source Agnostic).
+    Transforms any raw CSV/XLSX row dict into structured CleanedRow using universal schema matching or custom column mapping.
     Preserves original raw_row for full traceability.
     """
-    mpn = clean_text_field(row.get("Mfg_Part_Num"))
-    part_desc = clean_text_field(row.get("Part_Desc"))
-    e1_brand = clean_text_field(row.get("E1_Brand"))
-    unilog_brand = clean_text_field(row.get("Unilog_Brand"))
-    dib_brand = clean_text_field(row.get("DIB_Brand"))
-    part_manuf = clean_text_field(row.get("Part_Manuf"))
+    if custom_mapping:
+        mpn_key = custom_mapping.get("mpn")
+        desc_key = custom_mapping.get("description")
+        mfr_key = custom_mapping.get("manufacturer")
+        brand_key = custom_mapping.get("brand")
+
+        mpn = clean_text_field(row.get(mpn_key)) if mpn_key else None
+        part_desc = clean_text_field(row.get(desc_key)) if desc_key else None
+        part_manuf = clean_text_field(row.get(mfr_key)) if mfr_key else None
+        dib_brand = clean_text_field(row.get(brand_key)) if brand_key else None
+        e1_brand = None
+        unilog_brand = None
+    else:
+        mpn = clean_text_field(find_field_by_aliases(row, MPN_ALIASES))
+        part_desc = clean_text_field(find_field_by_aliases(row, DESC_ALIASES))
+        part_manuf = clean_text_field(find_field_by_aliases(row, MANUF_ALIASES))
+
+        # Check explicit brands first
+        e1_brand = clean_text_field(row.get("E1_Brand"))
+        unilog_brand = clean_text_field(row.get("Unilog_Brand"))
+        dib_brand = clean_text_field(row.get("DIB_Brand"))
+        if not (e1_brand or unilog_brand or dib_brand):
+            dib_brand = clean_text_field(find_field_by_aliases(row, BRAND_ALIASES))
 
     # Priority order for initial raw brand string: E1_Brand -> Unilog_Brand -> DIB_Brand -> Part_Manuf
     brand_candidate = e1_brand or unilog_brand or dib_brand or part_manuf

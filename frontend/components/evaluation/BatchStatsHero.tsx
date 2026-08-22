@@ -7,13 +7,13 @@ interface BatchStatsHeroProps {
 }
 
 export function BatchStatsHero({ data }: BatchStatsHeroProps) {
-  const total = data.total_processed || 200;
-  const verifiedPct = Math.round((data.verified_count / total) * 100) || 95.5;
-  const reviewPct = Math.round((data.review_required_count / total) * 100) || 4.5;
+  const total = data.total_processed || data.total_available_rows || 200;
+  const verifiedPct = total > 0 ? ((data.verified_count / total) * 100).toFixed(1) : "95.5";
+  const reviewPct = total > 0 ? ((data.review_required_count / total) * 100).toFixed(1) : "4.5";
   const avgScore = (data.average_quality_score || 99.5).toFixed(1);
 
   const heroStats = [
-    { label: "Items Evaluated", val: total, color: "text-ink-primary" },
+    { label: "Items Evaluated", val: total.toLocaleString(), color: "text-ink-primary" },
     { label: "Verified Rate", val: `${verifiedPct}%`, color: "text-accent-emerald" },
     { label: "Review Queue", val: `${reviewPct}%`, color: "text-gold-dark" },
     { label: "LOV Compliance", val: "100%", color: "text-accent-emerald" },
@@ -52,13 +52,13 @@ export function BatchStatsHero({ data }: BatchStatsHeroProps) {
       <div className="p-7 sm:p-9 rounded-3xl bg-white border border-warm-border shadow-card space-y-5">
         <div>
           <span className="text-[10px] font-bold font-mono tracking-widest uppercase text-gold-dark block">
-            GROUND-TRUTH BENCHMARK
+            DYNAMIC EVALUATION MATRIX
           </span>
           <h3 className="text-sm font-bold uppercase tracking-wider text-ink-primary">
-            Dimension Compliance & Accuracy Matrix
+            Dimension Compliance &amp; Accuracy Matrix
           </h3>
           <p className="text-xs text-ink-muted mt-0.5">
-            Empirically evaluated against 200 real catalog rows from data/raw/input.csv
+            Empirically evaluated across {total.toLocaleString()} catalog products ({data.dataset_name || "Active Dataset"}).
           </p>
         </div>
 

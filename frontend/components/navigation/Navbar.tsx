@@ -1,19 +1,36 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowRight, Sparkles, Download } from "lucide-react";
-import { getExportCsvUrl } from "@/lib/api";
+import { ArrowRight, Database, Download, Layers } from "lucide-react";
+import { fetchDatasets, getExportCsvUrl } from "@/lib/api";
+import { DatasetMetadata } from "@/lib/types";
 
 export function Navbar() {
   const pathname = usePathname();
+  const [datasets, setDatasets] = useState<DatasetMetadata[]>([]);
+  const [activeDataset, setActiveDataset] = useState<string>("sample_200");
+
+  useEffect(() => {
+    fetchDatasets()
+      .then((res) => {
+        setDatasets(res.datasets);
+        if (res.active_dataset_id) {
+          setActiveDataset(res.active_dataset_id);
+        }
+      })
+      .catch(() => {});
+  }, [pathname]);
 
   const links = [
     { name: "Workspace", href: "/workspace" },
-    { name: "200-Item Evaluation", href: "/evaluation" },
+    { name: "Evaluation Console", href: "/evaluation" },
     { name: "Review Queue", href: "/review" },
-    { name: "How It Works", href: "/#how-it-works" },
+    { name: "Data Sources", href: "/sources" },
   ];
+
+  const currentDs = datasets.find((d) => d.id === activeDataset) || datasets[0];
 
   return (
     <header className="sticky top-4 z-50 w-full px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
@@ -30,7 +47,7 @@ export function Navbar() {
         </Link>
 
         {/* Links Container */}
-        <nav className="hidden md:flex items-center gap-1 bg-[#E4DFC] rounded-full p-1 border border-warm-subtle/60">
+        <nav className="hidden md:flex items-center gap-1 bg-[#E4DFD5] rounded-full p-1 border border-warm-subtle/60">
           {links.map((link) => {
             const isActive = pathname === link.href;
             return (
@@ -49,16 +66,28 @@ export function Navbar() {
           })}
         </nav>
 
-        {/* Actions */}
+        {/* Actions & Dataset Indicator */}
         <div className="flex items-center gap-2 sm:gap-3">
+          {currentDs && (
+            <Link
+              href="/sources"
+              className="hidden lg:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-mono font-bold text-ink-secondary bg-white/70 border border-warm-border hover:bg-white hover:text-gold-dark transition-all"
+              title="Click to view & change active data source"
+            >
+              <Database className="w-3 h-3 text-gold-dark" />
+              <span>{currentDs.total_rows.toLocaleString()} Products</span>
+            </Link>
+          )}
+
           <a
-            href={getExportCsvUrl(200)}
+            href={getExportCsvUrl(currentDs?.id || "sample_200")}
             target="_blank"
             rel="noreferrer"
             className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold text-ink-secondary bg-white/70 border border-warm-border hover:bg-white hover:text-ink-primary transition-all shadow-xs"
+            title="Export CSV for active dataset"
           >
             <Download className="w-3.5 h-3.5" />
-            <span>Export CSV</span>
+            <span>Export</span>
           </a>
 
           <Link

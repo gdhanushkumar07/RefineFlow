@@ -1,9 +1,10 @@
 import os
 import sys
 import io
+import shutil
 import pandas as pd
 from typing import List, Dict, Any, Optional
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query, UploadFile, File, Form
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse, JSONResponse
 from pydantic import BaseModel, Field
@@ -12,11 +13,12 @@ from pydantic import BaseModel, Field
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
 from pipeline.run import ProductEnrichmentPipeline, EnrichedProductRecord
+from pipeline.dataset_manager import dataset_manager, ColumnMapping, DatasetMetadata
 from eval.score_against_ground_truth import evaluate_pipeline
 
 app = FastAPI(
     title="RefineIQ — Industrial Product Intelligence API",
-    description="Controlled product-enrichment engine for industrial e-commerce catalog data.",
+    description="Data-source agnostic industrial product intelligence, catalog enrichment, and master data validation engine.",
     version="1.0.0",
 )
 
@@ -84,15 +86,21 @@ class ProductInputRow(BaseModel):
     Part_Manuf: Optional[str] = Field(default=None, example="NIBCO Inc (5807)")
 
 
+class CustomColumnMappingRequest(BaseModel):
+    mpn: Optional[str] = None
+    description: Optional[str] = None
+    manufacturer: Optional[str] = None
+    brand: Optional[str] = None
+
+
 class BatchEnrichRequest(BaseModel):
-    items: List[ProductInputRow]
+    items: List[Dict[str, Any]]
+    dataset_id: Optional[str] = "sample_200"
+    custom_mapping: Optional[Dict[str, str]] = None
 
 
 @app.get("/")
 def api_index():
-    """
-    RefineIQ API Index. The official frontend is served at http://localhost:3000.
-    """
     return {
         "status": "online",
         "service": "RefineIQ Industrial Product Intelligence API",
@@ -101,6 +109,10 @@ def api_index():
         "docs_url": "/docs",
         "endpoints": {
             "health": "/health",
+            "datasets": "/datasets",
+            "dataset_preview": "GET /datasets/{dataset_id}/preview",
+            "dataset_upload": "POST /datasets/upload",
+            "references": "/references",
             "presets": "/presets",
             "enrich": "POST /enrich",
             "batch": "POST /batch",
@@ -117,14 +129,100 @@ def health_check():
     return {
         "status": "online",
         "service": "RefineIQ Industrial Product Intelligence System",
+        "architecture": "Data-Source Agnostic General Platform",
+        "datasets_available": len(dataset_manager.datasets),
+        "active_dataset": dataset_manager.active_dataset_id,
+        "references_loaded": len(dataset_manager.reference_registry),
         "supported_categories": ["Fittings", "Valves", "Faucets", "Abrasives", "Building Materials", "Electrical"],
-        "primary_demo_category": "Fittings",
         "version": "1.0.0",
-        "engines": {
-            "ai_engine": "Active (Deterministic First + Constrained Fallback)",
-            "reference_data": "Active (6 Master Controlled Tables)",
-            "evidence_engine": "Active (Domain-Locked Spec Citations)"
+    }
+
+
+# ==========================================
+# DATA SOURCE / DATASET MANAGEMENT ENDPOINTS
+# ==========================================
+
+@app.get("/datasets")
+def list_datasets():
+    """Lists all registered product input datasets."""
+    return {
+        "active_dataset_id": dataset_manager.active_dataset_id,
+        "datasets": dataset_manager.list_datasets(),
+    }
+
+
+@app.get("/datasets/{dataset_id}")
+def get_dataset(dataset_id: str):
+    """Retrieves metadata for a specific dataset."""
+    meta = dataset_manager.get_dataset(dataset_id)
+    if not meta:
+        raise HTTPException(status_code=404, detail=f"Dataset '{dataset_id}' not found.")
+    return meta.model_dump()
+
+
+@app.get("/datasets/{dataset_id}/preview")
+def get_dataset_preview(dataset_id: str, limit: int = Query(default=5, ge=1, le=50)):
+    """Retrieves preview rows, column list, and inferred mapping for a dataset."""
+    try:
+        return dataset_manager.get_dataset_preview(dataset_id, limit=limit)
+    except ValueError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+
+
+@app.post("/datasets/{dataset_id}/mapping")
+def update_dataset_mapping(dataset_id: str, mapping: CustomColumnMappingRequest):
+    """Overrides or confirms the schema column mapping for a dataset."""
+    try:
+        meta = dataset_manager.update_mapping(dataset_id, mapping.model_dump(exclude_unset=True))
+        return {
+            "status": "success",
+            "dataset": meta.model_dump()
         }
+    except ValueError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+
+
+@app.post("/datasets/upload")
+async def upload_dataset(
+    file: UploadFile = File(...),
+    custom_name: Optional[str] = Form(default=None),
+    sheet_name: Optional[str] = Form(default=None),
+):
+    """
+    Uploads a new CSV or multi-sheet XLSX product catalog file,
+    inspects sheets and schema, and registers it as a usable dataset.
+    """
+    fname = file.filename
+    ext = os.path.splitext(fname)[1].lower()
+    if ext not in [".csv", ".xlsx", ".xls"]:
+        raise HTTPException(status_code=400, detail="Only .csv, .xlsx, and .xls files are supported.")
+
+    save_path = os.path.join(dataset_manager.data_uploads_dir, fname)
+    with open(save_path, "wb") as buffer:
+        shutil.copyfileobj(file.file, buffer)
+
+    try:
+        meta = dataset_manager.inspect_and_register_file(
+            filepath=save_path,
+            custom_name=custom_name,
+            is_demo=False,
+            sheet_name=sheet_name
+        )
+        return {
+            "status": "success",
+            "message": f"Dataset '{meta.name}' uploaded and registered successfully.",
+            "dataset": meta.model_dump(),
+        }
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=f"Failed to process uploaded file: {str(e)}")
+
+
+@app.get("/references")
+def list_reference_sources():
+    """Lists all reference data registries, records count, and load status."""
+    return {
+        "status": "success",
+        "references": dataset_manager.list_references(),
     }
 
 
@@ -133,14 +231,18 @@ def get_presets():
     return PRESET_PRODUCTS
 
 
+# ==========================================
+# PRODUCT ENRICHMENT & BATCH ENDPOINTS
+# ==========================================
+
 @app.post("/enrich", response_model=Dict[str, Any])
-def enrich_single_product(row: ProductInputRow):
+def enrich_single_product(row: Dict[str, Any]):
     """
     Enriches a single raw industrial product row through the complete 11-stage pipeline.
+    Works with universal schema headers or custom column mappings.
     """
     try:
-        raw_dict = row.model_dump()
-        enriched: EnrichedProductRecord = pipeline.process_row(raw_dict)
+        enriched: EnrichedProductRecord = pipeline.process_row(row)
         flat = enriched.flat_record
 
         ENRICHED_HISTORY_STORE.append(flat)
@@ -183,10 +285,9 @@ def enrich_single_product(row: ProductInputRow):
 @app.post("/batch")
 def enrich_batch_products(req: BatchEnrichRequest):
     """
-    Enriches a batch of raw product rows with individual error isolation.
+    Enriches an arbitrary batch of raw product rows with individual error isolation.
     """
-    raw_dicts = [item.model_dump() for item in req.items]
-    batch_res = pipeline.process_batch(raw_dicts)
+    batch_res = pipeline.process_batch(req.items, custom_mapping=req.custom_mapping)
 
     for rec in batch_res["records"]:
         ENRICHED_HISTORY_STORE.append(rec)
@@ -203,31 +304,43 @@ def enrich_batch_products(req: BatchEnrichRequest):
 
     return {
         "status": "success",
+        "dataset_id": req.dataset_id,
         **batch_res
     }
 
 
 @app.get("/batch/dataset")
-def run_dataset_batch(max_rows: int = Query(default=200, ge=1, le=1000)):
+def run_dataset_batch(
+    dataset_id: str = Query(default="sample_200"),
+    max_rows: Optional[int] = Query(default=None, ge=1, le=5000),
+    offset: int = Query(default=0, ge=0),
+):
     """
-    Enriches rows directly from data/raw/input.csv and returns batch summary & row list.
+    Enriches rows dynamically from ANY selected dataset and returns summary & row list.
     """
-    input_file = os.path.join(os.path.dirname(__file__), "../data/raw/input.csv")
-    if not os.path.exists(input_file):
-        raise HTTPException(status_code=404, detail="Input CSV not found.")
+    try:
+        raw_rows = dataset_manager.get_dataset_rows(dataset_id=dataset_id, limit=max_rows, offset=offset)
+        meta = dataset_manager.get_dataset(dataset_id)
+        custom_mapping = meta.recognized_mapping.model_dump() if meta else None
 
-    df_in = pd.read_csv(input_file, low_memory=False).head(max_rows)
-    raw_rows = [row.to_dict() for _, row in df_in.iterrows()]
-
-    batch_out = pipeline.process_batch(raw_rows)
-    return {
-        "status": "success",
-        **batch_out
-    }
+        batch_out = pipeline.process_batch(raw_rows, custom_mapping=custom_mapping)
+        return {
+            "status": "success",
+            "dataset_id": dataset_id,
+            "dataset_name": meta.name if meta else dataset_id,
+            "total_available_rows": meta.total_rows if meta else len(raw_rows),
+            "has_ground_truth": meta.has_ground_truth if meta else False,
+            "detected_category": meta.detected_category if meta else "General Industrial",
+            **batch_out
+        }
+    except ValueError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
 
 
 @app.get("/review-queue")
-def get_review_queue(limit: int = Query(default=50, ge=1, le=200)):
+def get_review_queue(limit: int = Query(default=50, ge=1, le=500)):
     """
     Returns products currently flagged for human review with candidate alternatives.
     """
@@ -238,44 +351,66 @@ def get_review_queue(limit: int = Query(default=50, ge=1, le=200)):
 
 
 @app.get("/export/csv")
-def export_enriched_csv(max_rows: int = Query(default=200, ge=1, le=1000)):
+def export_enriched_csv(
+    dataset_id: str = Query(default="sample_200"),
+    max_rows: Optional[int] = Query(default=None, ge=1, le=5000)
+):
     """
-    Exports enriched catalog records in delivery format CSV with full audit columns.
+    Exports enriched catalog records in delivery format CSV with full audit columns for the selected dataset.
     """
-    input_file = os.path.join(os.path.dirname(__file__), "../data/raw/input.csv")
-    if not os.path.exists(input_file):
-        raise HTTPException(status_code=404, detail="Input CSV not found.")
+    try:
+        raw_rows = dataset_manager.get_dataset_rows(dataset_id=dataset_id, limit=max_rows)
+        meta = dataset_manager.get_dataset(dataset_id)
+        custom_mapping = meta.recognized_mapping.model_dump() if meta else None
 
-    df_in = pd.read_csv(input_file, low_memory=False).head(max_rows)
-    raw_rows = [row.to_dict() for _, row in df_in.iterrows()]
+        batch_out = pipeline.process_batch(raw_rows, custom_mapping=custom_mapping)
+        df_out = pd.DataFrame(batch_out["records"])
 
-    batch_out = pipeline.process_batch(raw_rows)
-    df_out = pd.DataFrame(batch_out["records"])
+        stream = io.StringIO()
+        df_out.to_csv(stream, index=False)
+        stream.seek(0)
 
-    stream = io.StringIO()
-    df_out.to_csv(stream, index=False)
-    stream.seek(0)
+        clean_name = (meta.name if meta else dataset_id).replace(" ", "_")
+        filename = f"{clean_name}_RefineIQ_Enriched_{len(raw_rows)}_Rows.csv"
 
-    return StreamingResponse(
-        iter([stream.getvalue()]),
-        media_type="text/csv",
-        headers={"Content-Disposition": f"attachment; filename=RefineIQ_Enriched_Delivery_Format_{max_rows}_Rows.csv"}
-    )
+        return StreamingResponse(
+            iter([stream.getvalue()]),
+            media_type="text/csv",
+            headers={"Content-Disposition": f"attachment; filename={filename}"}
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=404, detail=str(e))
 
 
 @app.get("/metrics")
-def get_evaluation_metrics():
+def get_evaluation_metrics(
+    dataset_id: str = Query(default="sample_200"),
+    max_rows: Optional[int] = Query(default=None, ge=1, le=5000)
+):
     """
-    Runs & returns empirical evaluation metrics against ground truth dataset.
+    Runs & returns dynamic evaluation metrics for any selected dataset.
     """
-    input_file = os.path.join(os.path.dirname(__file__), "../data/raw/input.csv")
-    report_file = os.path.join(os.path.dirname(__file__), "../eval/metrics_report.md")
+    meta = dataset_manager.get_dataset(dataset_id)
+    if not meta or not os.path.exists(meta.filepath):
+        raise HTTPException(status_code=404, detail=f"Dataset '{dataset_id}' not found.")
 
-    if not os.path.exists(input_file):
-        raise HTTPException(status_code=404, detail="Raw input dataset not found.")
+    raw_rows = dataset_manager.get_dataset_rows(dataset_id=dataset_id, limit=max_rows)
+    custom_mapping = meta.recognized_mapping.model_dump() if meta else None
 
-    metrics = evaluate_pipeline(input_file, report_file, max_rows=200)
+    report_file = os.path.join(os.path.dirname(__file__), f"../eval/{dataset_id}_metrics_report.md")
+
+    metrics = evaluate_pipeline(
+        raw_rows,
+        output_report_path=report_file,
+        max_rows=max_rows,
+        custom_mapping=custom_mapping
+    )
+
     return {
         "status": "success",
+        "dataset_id": dataset_id,
+        "dataset_name": meta.name,
+        "has_ground_truth": meta.has_ground_truth,
+        "detected_category": meta.detected_category,
         "metrics": metrics
     }

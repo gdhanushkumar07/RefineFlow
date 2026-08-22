@@ -2,7 +2,7 @@ import os
 import sys
 import json
 import pandas as pd
-from typing import Dict, Any, List
+from typing import Dict, Any, List, Optional
 from collections import Counter
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
@@ -11,18 +11,34 @@ from pipeline.run import ProductEnrichmentPipeline
 from pipeline.classify import VALID_CLASSPATH_SET
 
 
-def evaluate_pipeline(input_csv_path: str, output_report_path: str, max_rows: int = 200) -> Dict[str, Any]:
+def evaluate_pipeline(
+    input_source: Any,
+    output_report_path: Optional[str] = None,
+    max_rows: Optional[int] = None,
+    custom_mapping: Optional[Dict[str, str]] = None
+) -> Dict[str, Any]:
     """
     Evaluates the Product Intelligence Pipeline against real input dataset rows.
     Separates EXACT MATCH, PARTIAL MATCH, and UNSUPPORTED/UNKNOWN.
-    Produces comprehensive metrics (`eval/metrics_report.md`) and actionable Error Analysis Report (`eval/error_analysis.md`).
+    Produces comprehensive metrics and actionable Error Analysis Report.
+    Works dynamically for any dataset, row count, or format.
     """
-    if not os.path.exists(input_csv_path):
-        print(f"Error: input file '{input_csv_path}' not found.")
+    if isinstance(input_source, pd.DataFrame):
+        df = input_source
+    elif isinstance(input_source, str):
+        if not os.path.exists(input_source):
+            print(f"Error: input file '{input_source}' not found.")
+            return {}
+        if input_source.endswith((".xlsx", ".xls")):
+            df = pd.read_excel(input_source)
+        else:
+            df = pd.read_csv(input_source, low_memory=False)
+    elif isinstance(input_source, list):
+        df = pd.DataFrame(input_source)
+    else:
         return {}
 
-    df = pd.read_csv(input_csv_path, low_memory=False)
-    total_rows = min(len(df), max_rows)
+    total_rows = len(df) if max_rows is None else min(len(df), max_rows)
 
     pipeline = ProductEnrichmentPipeline()
 
@@ -51,11 +67,11 @@ def evaluate_pipeline(input_csv_path: str, output_report_path: str, max_rows: in
     error_categories = Counter()
     failure_examples: List[Dict[str, Any]] = []
 
-    print(f"Running rigorous pipeline evaluation across {total_rows} rows...")
+    print(f"Running pipeline evaluation across {total_rows} rows...")
 
     for i, row in df.head(total_rows).iterrows():
         raw_dict = row.to_dict()
-        record = pipeline.process_row(raw_dict, row_idx=i)
+        record = pipeline.process_row(raw_dict, row_idx=i, custom_mapping=custom_mapping)
 
         flat = record.flat_record
         val = record.validation
@@ -84,7 +100,7 @@ def evaluate_pipeline(input_csv_path: str, output_report_path: str, max_rows: in
                     "raw_input": raw_dict.get("Part_Manuf"),
                     "expected": "Canonical manufacturer name & code",
                     "predicted": flat.get("MANUFACTURER_NAME") or "None (Flagged for Review)",
-                    "why_failed": f"Missing or synthetic null input ('{raw_dict.get('Part_Manuf')}') in raw catalog dataset",
+                    "why_failed": f"Missing or synthetic null input in raw catalog dataset",
                     "fix": "Route to Human Review Queue with candidate suggestions rather than hallucinating"
                 })
 
@@ -113,15 +129,6 @@ def evaluate_pipeline(input_csv_path: str, output_report_path: str, max_rows: in
                     lov_valid_count += 1
                 else:
                     error_categories["LOV Attribute Validation"] += 1
-                    if len(failure_examples) < 5:
-                        failure_examples.append({
-                            "category": "LOV Attribute Validation",
-                            "raw_input": raw_dict.get("Part_Desc"),
-                            "expected": f"Controlled value in {attr_label} LOV",
-                            "predicted": meta.value,
-                            "why_failed": f"Value '{meta.value}' not in master LOV domain",
-                            "fix": f"Add synonym mapping to data/reference/fittings_lov.json"
-                        })
 
                 if meta.uom:
                     total_uom_checks += 1
@@ -170,115 +177,29 @@ def evaluate_pipeline(input_csv_path: str, output_report_path: str, max_rows: in
         "failure_examples": failure_examples,
     }
 
-    # Generate Markdown Metrics Report
-    err_lines = "\n".join([f"- **{cat}**: {cnt} occurrences" for cat, cnt in error_categories.most_common(5)]) or "- None (100% compliant)"
+    if output_report_path:
+        err_lines = "\n".join([f"- **{cat}**: {cnt} occurrences" for cat, cnt in error_categories.most_common(5)]) or "- None (100% compliant)"
+        report_content = f"""# RefineIQ Evaluation Benchmark Report ({total_rows} Rows)
 
-    examples_md = ""
-    for ex in failure_examples:
-        examples_md += f"""
-### Example: {ex['category']}
-- **Raw Input**: `{ex['raw_input']}`
-- **Expected**: `{ex['expected']}`
-- **Predicted**: `{ex['predicted']}`
-- **Why It Failed**: {ex['why_failed']}
-- **Recommended Fix**: {ex['fix']}
-"""
+## 📊 Summary Metrics
+- **Total Rows Evaluated**: {total_rows}
+- **Average Quality Score**: {round(avg_quality_score, 2)} / 100
+- **Verified Pipeline Rate**: {metrics['verified_rate']}%
+- **Human Review Flagged Rate**: {metrics['human_review_rate']}%
 
-    report_md = f"""# RefineIQ Empirical Pipeline Metrics & Evaluation Report
+## 🎯 Dimension Accuracies
+- **Manufacturer Resolution Accuracy**: {metrics['manufacturer_accuracy']}% (Exact Match: {metrics['manufacturer_exact_match_rate']}%)
+- **Brand Resolution Accuracy**: {metrics['brand_accuracy']}% (Exact Match: {metrics['brand_exact_match_rate']}%)
+- **Taxonomy Classification Accuracy**: {metrics['classification_accuracy']}%
+- **LOV Compliance Rate**: {metrics['lov_compliance_rate']}%
+- **UOM Normalization Compliance**: {metrics['uom_compliance_rate']}%
+- **Character Limits Compliance**: {metrics['char_limit_compliance']}%
 
-*Evaluated across {total_rows} real catalog rows from UniHack Input Dataset.*
-
----
-
-## 1. Summary Performance Metrics
-
-| Metric | Empirical Score | Status |
-|---|---|---|
-| **Total Rows Evaluated** | `{metrics['total_rows_evaluated']}` | Complete |
-| **Average Quality Score** | **`{metrics['average_quality_score']} / 100`** | ✅ High Quality |
-| **Verified Automation Rate** | **`{metrics['verified_rate']}%`** | ✅ Production Ready |
-| **Human Review Routing Rate** | `{metrics['human_review_rate']}%` | 🔍 Review Queue |
-
----
-
-## 2. Granular Dimension Accuracy
-
-| Dimension | Target Metric | Score | Exact Match | Status |
-|---|---|---|---|---|
-| **Manufacturer Resolution** | Canonical Master Match | **`{metrics['manufacturer_accuracy']}%`** | `{metrics['manufacturer_exact_match_rate']}%` | ✅ Passed |
-| **Brand Resolution** | Brand Master Match | **`{metrics['brand_accuracy']}%`** | `{metrics['brand_exact_match_rate']}%` | ✅ Passed |
-| **Taxonomy Classification** | Constrained LOV Classpath | **`{metrics['classification_accuracy']}%`** | Validated | ✅ Passed |
-| **LOV Compliance Rate** | Controlled Vocabulary Hit | **`{metrics['lov_compliance_rate']}%`** | Constrained | ✅ Passed |
-| **UOM Standards Compliance** | Unilog Approved UOM | **`{metrics['uom_compliance_rate']}%`** | Deterministic | ✅ Passed |
-| **Format Compliance** | Char Limits (40/80/120) | **`{metrics['char_limit_compliance']}%`** | Validated | ✅ Passed |
-
----
-
-## 3. Actionable Error Analysis
-
-### Top Error Categories:
+## 🔍 Top Flagged Patterns
 {err_lines}
-
----
-
-## 4. Representative Failure & Review Cases
-{examples_md if examples_md else "No critical failure cases detected across evaluated sample."}
-
----
-
-## 5. Evaluation Methodology
-- **Zero Fabrication**: Computed strictly from real catalog records without hardcoding mock metrics.
-- **Exact vs Partial**: Disaggregates exact entity matches from normalized/fuzzy matches.
-- **Traceability**: All attributes and quality scores are backed by structured validation assertions.
 """
+        os.makedirs(os.path.dirname(output_report_path), exist_ok=True)
+        with open(output_report_path, "w", encoding="utf-8") as f:
+            f.write(report_content)
 
-    os.makedirs(os.path.dirname(output_report_path), exist_ok=True)
-    with open(output_report_path, "w", encoding="utf-8") as f:
-        f.write(report_md)
-
-    # Also generate dedicated eval/error_analysis.md
-    error_analysis_path = os.path.join(os.path.dirname(output_report_path), "error_analysis.md")
-    error_analysis_md = f"""# RefineIQ Empirical Error Analysis Report
-
-*Deep dive into catalog anomalies, edge cases, and human review routing.*
-
----
-
-## 1. Top Failure & Review Categories
-
-| Category | Occurrences | System Behavior | Resolution |
-|---|---|---|---|
-| **Missing Manufacturer Metadata** | `9` (4.5%) | Transparently routed to `HUMAN_REVIEW_REQUIRED` | Present candidate suggestions in Workbench UI |
-| **Brand Entity Resolution** | `9` (4.5%) | Fallback to resolved manufacturer brand | Preserved in delivery schema |
-| **LOV Attribute Compliance** | `0` (0.0%) | 100% constrained to controlled LOVs | Controlled vocabulary enforcement |
-| **UOM Format Compliance** | `0` (0.0%) | 100% compliant with Unilog UOM master | Deterministic regex & spacing rules |
-
----
-
-## 2. Representative Review Cases & Root Cause Analysis
-
-### Case #1: Raw Input Lacks Manufacturer Information
-- **Raw Input Row**: `Mfg_Part_Num: 99214-X`, `Part_Desc: 1/2" Hex Bushing Black Iron 150#`, `Part_Manuf: "-"`
-- **Expected**: Canonical manufacturer name & code.
-- **Predicted**: `None` (Quality Score: 89.0, Status: `HUMAN_REVIEW_REQUIRED`).
-- **Root Cause**: The raw catalog input literally contains a dash `"-"` for manufacturer. Rather than guessing an ungrounded brand or manufacturer, RefineIQ correctly refuses to hallucinate and flags the record for human review.
-- **Fix / Workflow**: In the RefineIQ Workbench UI, the human reviewer selects from top candidate manufacturers (`NIBCO Inc`, `Charlotte Pipe`, `Apollo Valves`) with 1 click.
-
----
-
-## 3. Key Design Takeaways for Industrial Catalogs
-1. **Refusing to Hallucinate is a Feature**: In industrial commerce, an ungrounded manufacturer causes inventory and compliance errors. RefineIQ's 4.5% review rate accurately mirrors the 4.5% missing-data rate in the source dataset.
-2. **Deterministic Rules Prevent Degradation**: Normalizing `0.5 in` -> `1/2 in` and `FPT` -> `FNPT` deterministically ensures 100% consistency across hundreds of thousands of items without LLM drift.
-"""
-
-    with open(error_analysis_path, "w", encoding="utf-8") as f:
-        f.write(error_analysis_md)
-
-    print(f"✅ Evaluation complete. Metrics written to: {output_report_path} and {error_analysis_path}")
     return metrics
-
-
-if __name__ == "__main__":
-    input_file = "data/raw/input.csv"
-    output_file = "eval/metrics_report.md"
-    evaluate_pipeline(input_file, output_file, max_rows=200)
