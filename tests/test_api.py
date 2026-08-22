@@ -10,11 +10,12 @@ client = TestClient(app)
 
 
 def test_api_endpoints():
-    # 1. Root Workbench UI route
-    res_ui = client.get("/")
-    assert res_ui.status_code == 200
-    assert "RefineFlow" in res_ui.text
-    print("Root Workbench UI endpoint test passed!")
+    # 1. Root API Index route
+    res_root = client.get("/")
+    assert res_root.status_code == 200
+    assert "RefineIQ" in res_root.json()["service"]
+    assert res_root.json()["frontend_url"] == "http://localhost:3000"
+    print("Root API index endpoint test passed!")
 
     # 2. Health check
     res_health = client.get("/health")

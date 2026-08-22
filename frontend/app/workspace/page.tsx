@@ -17,7 +17,8 @@ import { EvidenceStage } from "@/components/evidence/EvidenceStage";
 import { RefineStage } from "@/components/workspace/RefineStage";
 import { ValidationStage } from "@/components/validation/ValidationStage";
 import { ReadyStage } from "@/components/workspace/ReadyStage";
-import { WhyModal } from "@/components/attributes/WhyModal";
+import { AttributeInspector } from "@/components/attributes/AttributeInspector";
+import { ProcessingOverlay } from "@/components/workspace/ProcessingOverlay";
 import { ArrowLeft, ArrowRight, RefreshCw } from "lucide-react";
 
 function WorkspaceContent() {
@@ -38,7 +39,7 @@ function WorkspaceContent() {
     DIB_Brand: "NIBCO",
   });
 
-  // Why Modal State
+  // Attribute Inspector Modal State
   const [modalAttrKey, setModalAttrKey] = useState<string | null>(null);
   const [modalAttrValue, setModalAttrValue] = useState<ExtractedAttributeValue | null>(null);
 
@@ -78,7 +79,6 @@ function WorkspaceContent() {
   const handleSelectPreset = (preset: PresetItem) => {
     setSelectedPresetId(preset.id);
     setInputData(preset.row);
-    // Trigger enrichment immediately with new preset row
     setIsLoading(true);
     enrichProduct(preset.row)
       .then((data) => setEnrichmentData(data))
@@ -96,15 +96,18 @@ function WorkspaceContent() {
   };
 
   return (
-    <div className="max-w-6xl mx-auto w-full px-4 sm:px-6 py-8 space-y-6">
+    <div className="max-w-6xl mx-auto w-full px-4 sm:px-6 py-10 space-y-8">
       {/* Header */}
       <div className="space-y-1">
         <span className="text-xs font-bold uppercase tracking-widest text-accent-cyan block">
           Progressive Product Intelligence Console
         </span>
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-text-primary tracking-tight">
+        <h1 className="text-2xl sm:text-4xl font-extrabold text-text-primary tracking-tight">
           Product Enrichment Workspace
         </h1>
+        <p className="text-xs text-text-muted mt-1">
+          Progressive disclosure workspace transforming raw catalogue data into commerce-ready product intelligence.
+        </p>
       </div>
 
       {/* Stepper Navigation */}
@@ -115,7 +118,7 @@ function WorkspaceContent() {
       />
 
       {/* Main Workspace Card */}
-      <div className="p-6 sm:p-8 rounded-2xl bg-bg-surface/90 border border-border-subtle backdrop-blur-xl shadow-[0_20px_60px_rgba(0,0,0,0.5)] space-y-6">
+      <div className="p-6 sm:p-10 rounded-3xl bg-bg-surface/90 border border-border-subtle backdrop-blur-xl shadow-[0_25px_60px_rgba(0,0,0,0.6)] space-y-8">
         {/* Preset Selector */}
         <PresetSelector
           presets={presets}
@@ -173,29 +176,29 @@ function WorkspaceContent() {
         )}
 
         {/* Stage Navigation Footer */}
-        <div className="pt-4 border-t border-border-subtle flex items-center justify-between">
+        <div className="pt-6 border-t border-border-subtle flex items-center justify-between">
           <button
             onClick={() => setCurrentStage((prev) => Math.max(1, prev - 1))}
             disabled={currentStage === 1}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold text-text-secondary hover:text-text-primary bg-white/[0.02] border border-border-subtle disabled:opacity-30 disabled:pointer-events-none transition-all cursor-pointer"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-semibold text-text-secondary hover:text-text-primary bg-white/[0.03] border border-border-subtle disabled:opacity-25 disabled:pointer-events-none transition-all cursor-pointer"
           >
-            <ArrowLeft className="w-3.5 h-3.5" />
+            <ArrowLeft className="w-4 h-4" />
             <span>Previous Stage</span>
           </button>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-3">
             {currentStage < 6 ? (
               <button
                 onClick={() => setCurrentStage((prev) => Math.min(6, prev + 1))}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-bold text-white bg-sky-600 border border-sky-400/30 hover:bg-sky-500 shadow-[0_0_15px_rgba(2,132,199,0.35)] transition-all cursor-pointer"
+                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-xs font-bold text-white bg-sky-600 border border-sky-400/40 hover:bg-sky-500 shadow-[0_0_20px_rgba(2,132,199,0.4)] transition-all cursor-pointer hover:scale-[1.02]"
               >
                 <span>Next Stage</span>
-                <ArrowRight className="w-3.5 h-3.5" />
+                <ArrowRight className="w-4 h-4" />
               </button>
             ) : (
               <button
                 onClick={() => setCurrentStage(1)}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-bold text-accent-cyan bg-accent-cyan/10 border border-accent-cyan/30 hover:bg-accent-cyan/20 transition-all cursor-pointer"
+                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-xs font-bold text-accent-cyan bg-accent-cyan/10 border border-accent-cyan/30 hover:bg-accent-cyan/20 transition-all cursor-pointer"
               >
                 <span>Start New Product</span>
               </button>
@@ -204,8 +207,8 @@ function WorkspaceContent() {
         </div>
       </div>
 
-      {/* Why Explainability Modal */}
-      <WhyModal
+      {/* Attribute Inspector "Why this value?" Modal */}
+      <AttributeInspector
         attrKey={modalAttrKey}
         attr={modalAttrValue}
         onClose={() => {
@@ -213,6 +216,9 @@ function WorkspaceContent() {
           setModalAttrValue(null);
         }}
       />
+
+      {/* Processing Animation Overlay */}
+      <ProcessingOverlay isLoading={isLoading} />
     </div>
   );
 }
@@ -221,8 +227,8 @@ export default function WorkspacePage() {
   return (
     <Suspense
       fallback={
-        <div className="p-12 text-center text-xs text-text-muted">
-          <RefreshCw className="w-6 h-6 text-accent-cyan animate-spin mx-auto mb-2" />
+        <div className="p-16 text-center text-xs text-text-muted">
+          <RefreshCw className="w-8 h-8 text-accent-cyan animate-spin mx-auto mb-3" />
           <span>Loading Workspace...</span>
         </div>
       }

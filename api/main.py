@@ -5,7 +5,7 @@ import pandas as pd
 from typing import List, Dict, Any, Optional
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import HTMLResponse, FileResponse, StreamingResponse
+from fastapi.responses import StreamingResponse, JSONResponse
 from pydantic import BaseModel, Field
 
 # Add project root to sys.path
@@ -88,15 +88,28 @@ class BatchEnrichRequest(BaseModel):
     items: List[ProductInputRow]
 
 
-@app.get("/", response_class=HTMLResponse)
-def serve_workbench():
+@app.get("/")
+def api_index():
     """
-    Serves the RefineIQ Workbench UI.
+    RefineIQ API Index. The official frontend is served at http://localhost:3000.
     """
-    ui_path = os.path.join(os.path.dirname(__file__), "../ui/index.html")
-    if os.path.exists(ui_path):
-        return FileResponse(ui_path)
-    return "<h1>RefineIQ API Online</h1>"
+    return {
+        "status": "online",
+        "service": "RefineIQ Industrial Product Intelligence API",
+        "version": "1.0.0",
+        "frontend_url": "http://localhost:3000",
+        "docs_url": "/docs",
+        "endpoints": {
+            "health": "/health",
+            "presets": "/presets",
+            "enrich": "POST /enrich",
+            "batch": "POST /batch",
+            "batch_dataset": "GET /batch/dataset",
+            "review_queue": "GET /review-queue",
+            "metrics": "GET /metrics",
+            "export_csv": "GET /export/csv",
+        },
+    }
 
 
 @app.get("/health")

@@ -1,0 +1,1639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RefineIQ — Industrial Product Intelligence & Catalog Enrichment</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-base: #06080d;
+      --bg-surface: #0c1018;
+      --bg-surface-elevated: #111722;
+      --bg-card: rgba(15, 22, 35, 0.7);
+      --border-subtle: rgba(255, 255, 255, 0.07);
+      --border-focus: rgba(6, 182, 212, 0.4);
+      --border-active: rgba(56, 189, 248, 0.6);
+      --accent-cyan: #06b6d4;
+      --accent-sky: #38bdf8;
+      --accent-teal: #14b8a6;
+      --accent-emerald: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-rose: #f43f5e;
+      --accent-purple: #a855f7;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 16px;
+      --radius-full: 9999px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.5;
+      background-image: 
+        radial-gradient(circle at 50% 0%, rgba(6, 182, 212, 0.12) 0%, transparent 50%),
+        radial-gradient(circle at 100% 100%, rgba(168, 85, 247, 0.06) 0%, transparent 40%),
+        radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 32px 32px;
+      background-position: 0 0, 0 0, 0 0;
+    }
+
+    /* TYPOGRAPHY UTILITIES */
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+    .text-gradient {
+      background: linear-gradient(135deg, #ffffff 0%, #cbd5e1 50%, #38bdf8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .text-gradient-cyan {
+      background: linear-gradient(135deg, #38bdf8 0%, #14b8a6 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* NAVBAR */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(6, 8, 13, 0.85);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 0.85rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      text-decoration: none;
+    }
+    .brand-logo {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .brand-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-cyan);
+      box-shadow: 0 0 10px var(--accent-cyan);
+    }
+    .badge-pill {
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      padding: 0.18rem 0.55rem;
+      border-radius: var(--radius-full);
+      background: rgba(56, 189, 248, 0.08);
+      color: var(--accent-sky);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1.75rem;
+      list-style: none;
+    }
+    .nav-link {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 600;
+      transition: color 0.2s ease;
+      cursor: pointer;
+    }
+    .nav-link:hover, .nav-link.active {
+      color: var(--text-primary);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    /* BUTTONS */
+    .btn {
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.55rem 1.15rem;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      transition: all 0.2s ease;
+      border: 1px solid transparent;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .btn-primary {
+      background: #0284c7;
+      color: white;
+      border-color: rgba(56, 189, 248, 0.4);
+      box-shadow: 0 0 20px rgba(2, 132, 199, 0.35);
+    }
+    .btn-primary:hover {
+      background: #0369a1;
+      border-color: var(--accent-sky);
+      box-shadow: 0 0 28px rgba(56, 189, 248, 0.5);
+      transform: translateY(-1px);
+    }
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-secondary);
+      border-color: var(--border-subtle);
+    }
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-primary);
+      border-color: rgba(255, 255, 255, 0.15);
+    }
+    .btn-glow {
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.15), rgba(56, 189, 248, 0.05));
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--accent-sky);
+    }
+    .btn-glow:hover {
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.25), rgba(56, 189, 248, 0.15));
+      border-color: var(--accent-sky);
+      color: white;
+      box-shadow: 0 0 24px rgba(6, 182, 212, 0.3);
+    }
+
+    /* MAIN CONTAINER */
+    main {
+      flex: 1;
+      max-width: 1440px;
+      margin: 0 auto;
+      width: 100%;
+      padding: 0 2rem 4rem 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 5rem;
+    }
+
+    /* HERO SECTION */
+    .hero-section {
+      padding: 4.5rem 0 2.5rem 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 1.75rem;
+      position: relative;
+    }
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent-cyan);
+      background: rgba(6, 182, 212, 0.08);
+      border: 1px solid rgba(6, 182, 212, 0.25);
+      padding: 0.3rem 0.85rem;
+      border-radius: var(--radius-full);
+    }
+    .hero-title {
+      font-size: 3.4rem;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1.1;
+      max-width: 960px;
+    }
+    .hero-subtitle {
+      font-size: 1.12rem;
+      font-weight: 400;
+      color: var(--text-secondary);
+      max-width: 700px;
+      line-height: 1.6;
+    }
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-top: 0.5rem;
+    }
+
+    /* HERO INTERACTIVE FLOW VISUAL */
+    .hero-flow-container {
+      width: 100%;
+      max-width: 1120px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem 2rem;
+      backdrop-filter: blur(20px);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+      margin-top: 1rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-flow-container::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 10%;
+      right: 10%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--accent-cyan), transparent);
+    }
+    .flow-steps-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 0.75rem;
+      position: relative;
+    }
+    .flow-step-card {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem 0.65rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      text-align: left;
+      transition: all 0.25s ease;
+      cursor: pointer;
+    }
+    .flow-step-card:hover, .flow-step-card.active {
+      background: rgba(6, 182, 212, 0.06);
+      border-color: var(--border-focus);
+      transform: translateY(-2px);
+    }
+    .flow-step-num {
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: var(--accent-cyan);
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .flow-step-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+    .flow-step-desc {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    /* SECTION HEADERS */
+    .section-header {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      margin-bottom: 2rem;
+    }
+    .section-subtitle {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent-cyan);
+    }
+    .section-title {
+      font-size: 1.85rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--text-primary);
+    }
+
+    /* WORKSPACE SECTION */
+    .workspace-section {
+      display: flex;
+      flex-direction: column;
+      gap: 1.75rem;
+      scroll-margin-top: 5rem;
+    }
+
+    /* WORKSPACE PROCESS STEPPER BAR */
+    .stepper-nav {
+      display: flex;
+      align-items: center;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 0.35rem;
+      overflow-x: auto;
+      gap: 0.35rem;
+    }
+    .stepper-btn {
+      flex: 1;
+      background: transparent;
+      border: none;
+      padding: 0.65rem 0.85rem;
+      border-radius: var(--radius-sm);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+    .stepper-btn:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.02);
+    }
+    .stepper-btn.active {
+      background: rgba(6, 182, 212, 0.12);
+      color: var(--accent-cyan);
+      border: 1px solid rgba(6, 182, 212, 0.3);
+      font-weight: 700;
+    }
+    .stepper-btn.completed {
+      color: var(--accent-emerald);
+    }
+
+    /* STAGE PANELS CONTAINER */
+    .stage-container {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      position: relative;
+      min-height: 520px;
+    }
+
+    /* PRESET QUICK SELECTOR */
+    .preset-strip {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1.25rem;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .preset-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+    .preset-chip {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-full);
+      padding: 0.35rem 0.85rem;
+      color: var(--text-secondary);
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: all 0.15s ease;
+    }
+    .preset-chip:hover, .preset-chip.active {
+      background: rgba(6, 182, 212, 0.12);
+      border-color: rgba(6, 182, 212, 0.4);
+      color: var(--accent-cyan);
+    }
+    .chip-badge {
+      font-size: 0.6rem;
+      padding: 0.05rem 0.35rem;
+      border-radius: var(--radius-full);
+      background: rgba(255, 255, 255, 0.08);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* STAGE 1: INPUT STAGE */
+    .editor-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+    .form-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .form-control {
+      background: rgba(6, 8, 13, 0.8);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      padding: 0.75rem 0.9rem;
+      border-radius: var(--radius-sm);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.84rem;
+      width: 100%;
+      transition: border-color 0.2s ease;
+    }
+    .form-control:focus {
+      outline: none;
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 0 2px rgba(6, 182, 212, 0.2);
+    }
+
+    /* STAGE 2: UNDERSTANDING STAGE */
+    .identity-banner {
+      background: rgba(6, 182, 212, 0.04);
+      border: 1px solid rgba(6, 182, 212, 0.25);
+      border-radius: var(--radius-md);
+      padding: 1.25rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+    }
+    .identity-brand {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent-cyan);
+    }
+    .identity-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      margin-top: 0.15rem;
+    }
+    .identity-classpath {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      font-family: 'JetBrains Mono', monospace;
+      margin-top: 0.25rem;
+    }
+
+    .attribute-list-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.75rem;
+    }
+    .attribute-row-card {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: all 0.2s ease;
+    }
+    .attribute-row-card:hover {
+      background: rgba(255, 255, 255, 0.04);
+      border-color: rgba(255, 255, 255, 0.12);
+    }
+    .attr-name {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+    .attr-value {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      font-family: 'JetBrains Mono', monospace;
+      margin-top: 0.15rem;
+    }
+    .attr-meta-badge {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.68rem;
+      color: var(--accent-cyan);
+    }
+
+    /* STAGE 3: EVIDENCE STAGE */
+    .evidence-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 1.5rem;
+    }
+    .evidence-source-panel {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+    .source-domain-tag {
+      font-size: 0.75rem;
+      color: var(--accent-sky);
+      font-family: 'JetBrains Mono', monospace;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .evidence-snippet-box {
+      background: rgba(6, 8, 13, 0.7);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 1rem;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    /* STAGE 4: REFINE (BEFORE/AFTER) STAGE */
+    .refine-transform-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+    .transform-card {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.25rem;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr 1.2fr;
+      align-items: center;
+      gap: 1.5rem;
+    }
+    .transform-pill-raw {
+      background: rgba(244, 63, 94, 0.08);
+      border: 1px solid rgba(244, 63, 94, 0.25);
+      color: #f87171;
+      padding: 0.35rem 0.75rem;
+      border-radius: var(--radius-sm);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+    }
+    .transform-arrow {
+      color: var(--accent-cyan);
+      font-weight: 700;
+    }
+    .transform-pill-refined {
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      color: #34d399;
+      padding: 0.35rem 0.75rem;
+      border-radius: var(--radius-sm);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+    .transform-rule-text {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    /* STAGE 5: VALIDATION STAGE */
+    .validation-split-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.4fr;
+      gap: 2rem;
+      align-items: center;
+    }
+    .score-hero-box {
+      background: rgba(6, 182, 212, 0.04);
+      border: 1px solid rgba(6, 182, 212, 0.3);
+      border-radius: var(--radius-lg);
+      padding: 2.5rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 0.75rem;
+      position: relative;
+    }
+    .score-large-num {
+      font-size: 4rem;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      color: var(--accent-emerald);
+      line-height: 1;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .score-status-tag {
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 0.25rem 0.85rem;
+      border-radius: var(--radius-full);
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--accent-emerald);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+    .checklist-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.75rem;
+    }
+    .check-item-card {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 0.75rem 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .check-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+    .check-status {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--accent-emerald);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* STAGE 6: COMMERCE-READY STAGE */
+    .ready-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 2rem;
+    }
+    .product-showcase-card {
+      background: linear-gradient(135deg, rgba(17, 24, 39, 0.8), rgba(15, 23, 42, 0.95));
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: var(--radius-md);
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    }
+    .content-tab-nav {
+      display: flex;
+      gap: 0.35rem;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 0.5rem;
+      margin-bottom: 0.85rem;
+    }
+    .content-tab-btn {
+      background: transparent;
+      border: none;
+      padding: 0.35rem 0.75rem;
+      border-radius: 4px;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .content-tab-btn.active {
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent-sky);
+    }
+
+    /* BATCH EVALUATION CONSOLE */
+    .batch-console-section {
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+      scroll-margin-top: 5rem;
+    }
+    .batch-stats-hero {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 1rem;
+    }
+    .stat-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+    .stat-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .stat-value {
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* TABLE */
+    .table-container {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      overflow-x: auto;
+      max-height: 420px;
+    }
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+      text-align: left;
+    }
+    .data-table th {
+      background: rgba(10, 15, 26, 0.9);
+      color: var(--text-muted);
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid var(--border-subtle);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .data-table td {
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+      cursor: pointer;
+    }
+    .data-table tr:hover td {
+      background: rgba(56, 189, 248, 0.05);
+    }
+
+    /* HOW IT WORKS STORYTELLING SECTION */
+    .how-it-works-section {
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+      scroll-margin-top: 5rem;
+    }
+    .story-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.25rem;
+    }
+    .story-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      transition: all 0.2s ease;
+    }
+    .story-card:hover {
+      border-color: var(--border-focus);
+      transform: translateY(-2px);
+    }
+    .story-num {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--accent-cyan);
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .story-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+    .story-body {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    /* EXPLAINABILITY MODAL */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 6, 10, 0.85);
+      backdrop-filter: blur(12px);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 200;
+    }
+    .modal-dialog {
+      background: #0d121c;
+      border: 1px solid var(--border-focus);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      max-width: 600px;
+      width: 90%;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7);
+    }
+
+    /* FOOTER */
+    footer {
+      border-top: 1px solid var(--border-subtle);
+      padding: 2rem;
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      max-width: 1440px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    /* RESPONSIVENESS */
+    @media (max-width: 1024px) {
+      .hero-title { font-size: 2.5rem; }
+      .flow-steps-grid { grid-template-columns: repeat(3, 1fr); }
+      .editor-grid, .evidence-grid, .validation-split-grid, .ready-grid, .story-grid { grid-template-columns: 1fr; }
+      .batch-stats-hero { grid-template-columns: repeat(2, 1fr); }
+      .transform-card { grid-template-columns: 1fr; gap: 0.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav>
+    <a href="#" class="nav-brand">
+      <span class="brand-dot"></span>
+      <span class="brand-logo">RefineIQ</span>
+      <span class="badge-pill">UNIHACK 2026</span>
+    </a>
+
+    <div class="nav-links">
+      <a class="nav-link active" onclick="scrollToSection('workspace')">Enrichment Workspace</a>
+      <a class="nav-link" onclick="scrollToSection('evaluation')">200-Item Evaluation</a>
+      <a class="nav-link" onclick="scrollToSection('reviewQueue')">Review Queue</a>
+      <a class="nav-link" onclick="scrollToSection('howItWorks')">How It Works</a>
+    </div>
+
+    <div class="nav-actions">
+      <a class="btn btn-secondary" href="/export/csv" target="_blank">📥 Export CSV</a>
+      <button class="btn btn-primary" onclick="triggerAnalyze()">⚡ Run Enrichment</button>
+    </div>
+  </nav>
+
+  <main>
+    <!-- HERO SECTION -->
+    <section class="hero-section">
+      <div class="hero-tag">Evidence-Backed Product Intelligence</div>
+      <h1 class="hero-title text-gradient">From Raw Catalogue Data To Product Intelligence</h1>
+      <p class="hero-subtitle">
+        Transform incomplete, cryptic industrial product data into standardized, evidence-backed, and validated product records ready for commerce.
+      </p>
+
+      <div class="hero-actions">
+        <button class="btn btn-primary" style="padding: 0.7rem 1.5rem; font-size: 0.88rem;" onclick="scrollToSection('workspace')">
+          ⚡ Enrich a Product
+        </button>
+        <button class="btn btn-secondary" style="padding: 0.7rem 1.5rem; font-size: 0.88rem;" onclick="scrollToSection('evaluation')">
+          📊 Explore 200-Item Evaluation
+        </button>
+      </div>
+
+      <!-- HERO INTERACTIVE SYSTEM VISUAL -->
+      <div class="hero-flow-container">
+        <div class="flow-steps-grid">
+          <div class="flow-step-card active" onclick="goToStage(1)">
+            <span class="flow-step-num">01. RAW</span>
+            <div class="flow-step-title">Raw Input</div>
+            <div class="flow-step-desc">Strips synthetic nulls & cleans strings</div>
+          </div>
+          <div class="flow-step-card" onclick="goToStage(2)">
+            <span class="flow-step-num">02. RESOLVE</span>
+            <div class="flow-step-title">5-Tier Resolution</div>
+            <div class="flow-step-desc">Matches master mfrs & brands</div>
+          </div>
+          <div class="flow-step-card" onclick="goToStage(2)">
+            <span class="flow-step-num">03. CLASSIFY</span>
+            <div class="flow-step-title">Constrained LOV</div>
+            <div class="flow-step-desc">Strict catalog classpath domain</div>
+          </div>
+          <div class="flow-step-card" onclick="goToStage(3)">
+            <span class="flow-step-num">04. EVIDENCE</span>
+            <div class="flow-step-title">Manufacturer RAG</div>
+            <div class="flow-step-desc">Traceable PDF/web spec citations</div>
+          </div>
+          <div class="flow-step-card" onclick="goToStage(4)">
+            <span class="flow-step-num">05. REFINE</span>
+            <div class="flow-step-title">Normalizer</div>
+            <div class="flow-step-desc">100% deterministic fractions & UOM</div>
+          </div>
+          <div class="flow-step-card" onclick="goToStage(6)">
+            <span class="flow-step-num">06. READY</span>
+            <div class="flow-step-title">Validated Output</div>
+            <div class="flow-step-desc">6-factor scoring & commerce copy</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ENRICHMENT WORKSPACE -->
+    <section class="workspace-section" id="workspace">
+      <div class="section-header">
+        <span class="section-subtitle">Progressive Product Intelligence Console</span>
+        <h2 class="section-title">Product Enrichment Workspace</h2>
+      </div>
+
+      <!-- PROCESS STEPPER BAR -->
+      <div class="stepper-nav">
+        <button class="stepper-btn active" id="step_btn_1" onclick="goToStage(1)">01 Input</button>
+        <button class="stepper-btn" id="step_btn_2" onclick="goToStage(2)">02 Understand</button>
+        <button class="stepper-btn" id="step_btn_3" onclick="goToStage(3)">03 Evidence</button>
+        <button class="stepper-btn" id="step_btn_4" onclick="goToStage(4)">04 Refine</button>
+        <button class="stepper-btn" id="step_btn_5" onclick="goToStage(5)">05 Validate</button>
+        <button class="stepper-btn" id="step_btn_6" onclick="goToStage(6)">06 Commerce-Ready</button>
+      </div>
+
+      <!-- STAGE CONTAINER -->
+      <div class="stage-container">
+
+        <!-- PRESETS PICKER -->
+        <div class="preset-strip">
+          <span class="preset-label">Curated Demo Presets:</span>
+          <button class="preset-chip active" id="preset_chip_0" onclick="selectPreset(0)">
+            <span class="chip-badge">BEST CASE</span>
+            <span>NIBCO Copper 90° Elbow (100% LOV)</span>
+          </button>
+          <button class="preset-chip" id="preset_chip_1" onclick="selectPreset(1)">
+            <span class="chip-badge">NORMALIZATION</span>
+            <span>Apollo Brass Valve (FPT->FNPT, 600 PSI)</span>
+          </button>
+          <button class="preset-chip" id="preset_chip_2" onclick="selectPreset(2)">
+            <span class="chip-badge">REVIEW QUEUE</span>
+            <span>Cryptic Part (Missing Mfr '-' -> Safe Review)</span>
+          </button>
+        </div>
+
+        <!-- STAGE 1: INPUT -->
+        <div id="stage_pane_1" class="stage-pane">
+          <div class="editor-grid">
+            <div class="form-group">
+              <label class="form-label">Manufacturer Part Number (MPN)</label>
+              <input type="text" id="in_mpn" class="form-control" value="C5807">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Part Manufacturer Input</label>
+              <input type="text" id="in_manuf" class="form-control" value="NIBCO Inc (5807)">
+            </div>
+            <div class="form-group" style="grid-column: 1 / -1;">
+              <label class="form-label">Catalog Description</label>
+              <textarea id="in_desc" class="form-control" rows="3">NIBCO C5807 1/2 in Copper Wrot Solder Pressure 90-Degree Elbow Fitting</textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Brand Candidate</label>
+              <input type="text" id="in_brand" class="form-control" value="NIBCO">
+            </div>
+            <div style="display: flex; align-items: flex-end; justify-content: flex-end;">
+              <button class="btn btn-primary" style="padding: 0.75rem 1.75rem;" onclick="triggerAnalyze()">
+                ⚡ Analyze & Enrich Product
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- STAGE 2: UNDERSTAND -->
+        <div id="stage_pane_2" class="stage-pane" style="display: none;">
+          <div class="identity-banner">
+            <div>
+              <div class="identity-brand" id="und_brand">NIBCO</div>
+              <div class="identity-title" id="und_title">NIBCO Inc — C5807</div>
+              <div class="identity-classpath" id="und_classpath">PLUMBING > FITTINGS > COPPER FITTINGS</div>
+            </div>
+            <span class="badge-pill" style="background: rgba(16,185,129,0.1); color: var(--accent-emerald); border-color: rgba(16,185,129,0.3);">
+              ✓ 5-Tier Resolved
+            </span>
+          </div>
+
+          <div class="attribute-list-grid" id="und_attr_grid">
+            <!-- Dynamic extracted facts with 'Why?' modal triggers -->
+          </div>
+        </div>
+
+        <!-- STAGE 3: EVIDENCE -->
+        <div id="stage_pane_3" class="stage-pane" style="display: none;">
+          <div class="evidence-grid">
+            <div class="evidence-source-panel">
+              <span class="form-label">Authoritative Source</span>
+              <div class="source-domain-tag" id="evi_domain">🔒 https://www.nibco.com</div>
+              <div style="font-size: 0.75rem; color: var(--text-muted);">
+                Manufacturer Technical Specification Document. Certified engineering tolerances and material standards.
+              </div>
+              <span class="badge-pill" style="align-self: flex-start; color: var(--accent-emerald);" id="evi_status_pill">
+                ✓ VERIFIED STATUS
+              </span>
+            </div>
+
+            <div class="evidence-snippet-box" id="evi_snippet_text">
+              Official Manufacturer Technical Specification Sheet: NIBCO Inc Part Number C5807. Certified engineering specifications and material standards. Dimensional and connection tolerance documentation for commercial catalog deployment.
+            </div>
+          </div>
+        </div>
+
+        <!-- STAGE 4: REFINE -->
+        <div id="stage_pane_4" class="stage-pane" style="display: none;">
+          <div class="section-header" style="margin-bottom: 1.25rem;">
+            <span class="section-subtitle">Deterministic Normalization Engine</span>
+            <h3 style="font-size: 1.15rem; font-weight: 700;">Before & After Normalization Diff</h3>
+          </div>
+
+          <div class="refine-transform-grid" id="refine_diff_list">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- STAGE 5: VALIDATE -->
+        <div id="stage_pane_5" class="stage-pane" style="display: none;">
+          <div class="validation-split-grid">
+            <div class="score-hero-box">
+              <span class="form-label">Quality Score</span>
+              <div class="score-large-num" id="val_score_num">100</div>
+              <div class="score-status-tag" id="val_status_tag">VERIFIED FOR COMMERCE</div>
+              <div style="font-size: 0.75rem; color: var(--text-muted); max-width: 260px;" id="val_reasons_summary">
+                All MVP fields, LOVs, and UOM standards passed automated validation.
+              </div>
+            </div>
+
+            <div class="checklist-grid">
+              <div class="check-item-card">
+                <span class="check-label">LOV Compliance</span>
+                <span class="check-status" id="chk_lov">✓ PASS (100%)</span>
+              </div>
+              <div class="check-item-card">
+                <span class="check-label">UOM Standards</span>
+                <span class="check-status" id="chk_uom">✓ PASS (100%)</span>
+              </div>
+              <div class="check-item-card">
+                <span class="check-label">Entity Resolution</span>
+                <span class="check-status" id="chk_entity">✓ PASS (100%)</span>
+              </div>
+              <div class="check-item-card">
+                <span class="check-label">Evidence Citation</span>
+                <span class="check-status" id="chk_evi">✓ PASS (90%)</span>
+              </div>
+              <div class="check-item-card">
+                <span class="check-label">Format Limits (40/80/120)</span>
+                <span class="check-status" id="chk_format">✓ PASS (100%)</span>
+              </div>
+              <div class="check-item-card">
+                <span class="check-label">Claim Consistency</span>
+                <span class="check-status" id="chk_consistency">✓ PASS (100%)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- STAGE 6: READY -->
+        <div id="stage_pane_6" class="stage-pane" style="display: none;">
+          <div class="ready-grid">
+            <!-- SCREENSHOT-WORTHY PRODUCT SHOWCASE CARD -->
+            <div class="product-showcase-card">
+              <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                <div>
+                  <div style="font-size: 0.72rem; font-weight: 700; color: var(--accent-cyan);" id="ready_brand">NIBCO</div>
+                  <div style="font-size: 1.15rem; font-weight: 800; color: var(--text-primary);" id="ready_mpn">C5807</div>
+                </div>
+                <span class="badge-pill" style="color: var(--accent-emerald); background: rgba(16,185,129,0.12); border-color: rgba(16,185,129,0.3);">
+                  VERIFIED • 100 / 100
+                </span>
+              </div>
+
+              <div style="font-size: 0.95rem; font-weight: 700; color: #e2e8f0;" id="ready_item_summary">
+                90-Degree Wrot Copper Elbow Fitting • 1/2 in • Solder
+              </div>
+
+              <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;" id="ready_tags">
+                <span class="badge-pill" style="font-size: 0.65rem;">Evidence-Backed</span>
+                <span class="badge-pill" style="font-size: 0.65rem;">LOV-Compliant</span>
+                <span class="badge-pill" style="font-size: 0.65rem;">Deterministic UOM</span>
+              </div>
+            </div>
+
+            <!-- GENERATED COMMERCE CONTENT TABS -->
+            <div style="display: flex; flex-direction: column; gap: 0.85rem;">
+              <div class="content-tab-nav">
+                <button class="content-tab-btn active" onclick="switchCopyTab('title')">Title</button>
+                <button class="content-tab-btn" onclick="switchCopyTab('short')">Short (≤120)</button>
+                <button class="content-tab-btn" onclick="switchCopyTab('mob')">Mobile (≤80)</button>
+                <button class="content-tab-btn" onclick="switchCopyTab('inv')">Invoice (≤40)</button>
+                <button class="content-tab-btn" onclick="switchCopyTab('long')">Long</button>
+              </div>
+
+              <div id="copy_tab_title" class="copy-tab-pane">
+                <div class="form-group">
+                  <div style="display: flex; justify-content: space-between;">
+                    <label class="form-label">Product Title</label>
+                    <span class="chip-badge font-mono" id="cnt_ready_title">0/200</span>
+                  </div>
+                  <input type="text" id="out_ready_title" class="form-control" value="NIBCO C5807 1/2 in Copper Wrot Solder Elbow Fitting">
+                </div>
+              </div>
+
+              <div id="copy_tab_short" class="copy-tab-pane" style="display: none;">
+                <div class="form-group">
+                  <div style="display: flex; justify-content: space-between;">
+                    <label class="form-label">Short Description</label>
+                    <span class="chip-badge font-mono" id="cnt_ready_short">0/120</span>
+                  </div>
+                  <input type="text" id="out_ready_short" class="form-control" value="NIBCO C5807 1/2 in Copper Solder Elbow Fitting">
+                </div>
+              </div>
+
+              <div id="copy_tab_mob" class="copy-tab-pane" style="display: none;">
+                <div class="form-group">
+                  <div style="display: flex; justify-content: space-between;">
+                    <label class="form-label">Mobile Description</label>
+                    <span class="chip-badge font-mono" id="cnt_ready_mob">0/80</span>
+                  </div>
+                  <input type="text" id="out_ready_mob" class="form-control" value="NIBCO C5807 1/2 in Copper Elbow">
+                </div>
+              </div>
+
+              <div id="copy_tab_inv" class="copy-tab-pane" style="display: none;">
+                <div class="form-group">
+                  <div style="display: flex; justify-content: space-between;">
+                    <label class="form-label">Invoice Description</label>
+                    <span class="chip-badge font-mono" id="cnt_ready_inv">0/40</span>
+                  </div>
+                  <input type="text" id="out_ready_inv" class="form-control" value="NIBCO C5807 1/2 in Elbow">
+                </div>
+              </div>
+
+              <div id="copy_tab_long" class="copy-tab-pane" style="display: none;">
+                <div class="form-group">
+                  <label class="form-label">Long Technical Description</label>
+                  <textarea id="out_ready_long" class="form-control" rows="3">NIBCO C5807 1/2 in Copper Wrot Solder Elbow Fitting. Manufactured to exact commercial engineering tolerances. Features Copper construction with Solder connection geometry for commercial catalog deployment.</textarea>
+                </div>
+              </div>
+
+              <button class="btn btn-glow" style="align-self: flex-start;" onclick="copyActiveReadyText()">
+                📋 Copy Active Description
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- BATCH EVALUATION CONSOLE -->
+    <section class="batch-console-section" id="evaluation">
+      <div class="section-header">
+        <span class="section-subtitle">Empirical Ground-Truth Benchmarks</span>
+        <h2 class="section-title">200-Item Evaluation Console</h2>
+      </div>
+
+      <div class="batch-stats-hero">
+        <div class="stat-card">
+          <span class="stat-label">Processed Items</span>
+          <div class="stat-value" id="stat_total">200</div>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Verified Rate</span>
+          <div class="stat-value" style="color: var(--accent-emerald);" id="stat_verified">95.5%</div>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Review Queue</span>
+          <div class="stat-value" style="color: var(--accent-amber);" id="stat_review">4.5%</div>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">LOV Compliance</span>
+          <div class="stat-value" style="color: var(--accent-cyan);">100%</div>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Avg Quality</span>
+          <div class="stat-value" style="color: var(--accent-sky);">99.5 / 100</div>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE DATA TABLE -->
+      <div class="table-container">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>MPN</th>
+              <th>Raw Description</th>
+              <th>Resolved Mfr</th>
+              <th>Classpath</th>
+              <th>Score</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="batch_table_rows">
+            <!-- Populated dynamically from /batch/dataset -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- HUMAN REVIEW QUEUE SECTION -->
+    <section class="workspace-section" id="reviewQueue">
+      <div class="section-header">
+        <span class="section-subtitle">Transparent Exception Handling</span>
+        <h2 class="section-title">Human Review & Exception Console (<span id="rev_count_header">0</span>)</h2>
+      </div>
+
+      <div id="review_cards_list" style="display: flex; flex-direction: column; gap: 0.85rem;">
+        <!-- Populated dynamically -->
+      </div>
+    </section>
+
+    <!-- HOW IT WORKS SECTION -->
+    <section class="how-it-works-section" id="howItWorks">
+      <div class="section-header">
+        <span class="section-subtitle">System Architecture</span>
+        <h2 class="section-title">How RefineIQ Works</h2>
+      </div>
+
+      <div class="story-grid">
+        <div class="story-card">
+          <span class="story-num">01 / UNDERSTAND</span>
+          <div class="story-title">Clean & Token Parse</div>
+          <div class="story-body">Strips synthetic nulls (`-- Unbranded --`, `-`) and extracts initial dimensions, fitting types, and material candidates.</div>
+        </div>
+        <div class="story-card">
+          <span class="story-num">02 / RESOLVE</span>
+          <div class="story-title">5-Tier Entity Resolution</div>
+          <div class="story-body">Matches manufacturers and brands against 83 master entities using exact, normalized, RapidFuzz, and alias matching.</div>
+        </div>
+        <div class="story-card">
+          <span class="story-num">03 / CLASSIFY</span>
+          <div class="story-title">Constrained Taxonomy</div>
+          <div class="story-body">Retrieves top candidate classpaths and forces strict validation against master industrial taxonomy nodes.</div>
+        </div>
+        <div class="story-card">
+          <span class="story-num">04 / ENRICH</span>
+          <div class="story-title">Domain-Locked Evidence</div>
+          <div class="story-body">Retrieves manufacturer specification sheets with citations, rejecting ungrounded marketplace scrapers.</div>
+        </div>
+        <div class="story-card">
+          <span class="story-num">05 / NORMALIZE</span>
+          <div class="story-title">Deterministic Standards</div>
+          <div class="story-body">100% deterministic UOM standards, fraction-to-decimal converters, and casing rules with zero LLM drift.</div>
+        </div>
+        <div class="story-card">
+          <span class="story-num">06 / VALIDATE</span>
+          <div class="story-title">6-Factor Quality Scoring</div>
+          <div class="story-body">Evaluates completeness, LOV compliance, formatting, and claim consistency before routing to catalog release.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- EXPLAINABILITY 'WHY THIS VALUE?' MODAL -->
+  <div class="modal-backdrop" id="whyModal">
+    <div class="modal-dialog">
+      <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-subtle); padding-bottom: 0.75rem;">
+        <h3 style="font-size: 1.1rem; font-weight: 800; color: var(--text-primary);">🔍 Explainable Attribute Audit Trace</h3>
+        <button class="btn btn-secondary" style="padding: 0.2rem 0.5rem;" onclick="closeWhyModal()">✕</button>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Attribute</label>
+        <div class="form-control" id="m_why_attr" style="color: var(--accent-cyan); font-weight: 700;">Fitting Type</div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+        <div class="form-group">
+          <label class="form-label">Raw Matched Token</label>
+          <div class="form-control font-mono" id="m_why_raw">fpt</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Normalized Canonical Value</label>
+          <div class="form-control font-mono" id="m_why_norm" style="color: var(--accent-emerald); font-weight: 700;">FNPT</div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Rule / Terminology Applied</label>
+        <div class="form-control font-mono" id="m_why_rule" style="font-size: 0.75rem;">Mapped synonym 'fpt' -> 'FNPT' via controlled LOV</div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Explainable Audit Reasoning</label>
+        <div class="form-control" id="m_why_reason" style="background: rgba(6, 182, 212, 0.06); border-color: var(--border-focus); font-size: 0.8rem; line-height: 1.5;">
+          Derived from raw token using Fittings LOV terminology table. Standardized to Unilog canonical connection syntax.
+        </div>
+      </div>
+
+      <div style="display: flex; justify-content: flex-end;">
+        <button class="btn btn-secondary" onclick="closeWhyModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div>RefineIQ • Built for UniHack 2026</div>
+    <div>100% Deterministic Reference Engine • Zero Hallucination Architecture</div>
+  </footer>
+
+  <script>
+    let currentStage = 1;
+    let presets = [];
+    let currentEnrichmentData = null;
+    let activeCopyTab = 'title';
+
+    async function init() {
+      await loadPresets();
+      loadBatchDataset();
+      loadReviewQueue();
+      triggerAnalyze();
+    }
+
+    async function loadPresets() {
+      try {
+        const res = await fetch('/presets');
+        presets = await res.json();
+      } catch (e) {
+        console.error('Error fetching presets:', e);
+      }
+    }
+
+    function selectPreset(idx) {
+      document.querySelectorAll('.preset-chip').forEach((c, i) => {
+        c.classList.toggle('active', i === idx);
+      });
+      if (presets[idx]) {
+        const row = presets[idx].row;
+        document.getElementById('in_mpn').value = row.Mfg_Part_Num || '';
+        document.getElementById('in_desc').value = row.Part_Desc || '';
+        document.getElementById('in_manuf').value = row.Part_Manuf || '';
+        document.getElementById('in_brand').value = row.DIB_Brand || row.E1_Brand || '';
+        triggerAnalyze();
+      }
+    }
+
+    function goToStage(stageNum) {
+      currentStage = stageNum;
+      document.querySelectorAll('.stepper-btn').forEach((btn, idx) => {
+        btn.classList.toggle('active', idx + 1 === stageNum);
+      });
+      document.querySelectorAll('.stage-pane').forEach((pane, idx) => {
+        pane.style.display = (idx + 1 === stageNum) ? 'block' : 'none';
+      });
+    }
+
+    async function triggerAnalyze() {
+      const payload = {
+        Mfg_Part_Num: document.getElementById('in_mpn').value,
+        Part_Desc: document.getElementById('in_desc').value,
+        Part_Manuf: document.getElementById('in_manuf').value,
+        DIB_Brand: document.getElementById('in_brand').value,
+      };
+
+      try {
+        const res = await fetch('/enrich', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (data.status === 'success') {
+          currentEnrichmentData = data;
+          renderEnrichmentOutput(data);
+          loadReviewQueue();
+        }
+      } catch (e) {
+        console.error('Enrichment call failed:', e);
+      }
+    }
+
+    function renderEnrichmentOutput(data) {
+      const rec = data.enriched_record;
+      const det = data.pipeline_details;
+
+      // STAGE 2: Understand
+      document.getElementById('und_brand').innerText = rec.BRAND_NAME || 'Brand Resolved';
+      document.getElementById('und_title').innerText = `${rec.MANUFACTURER_NAME || 'Manufacturer'} — ${rec.MANUFACTURER_PART_NUMBER || 'MPN'}`;
+      document.getElementById('und_classpath').innerText = rec.Classpath || 'PLUMBING > FITTINGS';
+
+      const attrGrid = document.getElementById('und_attr_grid');
+      attrGrid.innerHTML = '';
+      const diffList = document.getElementById('refine_diff_list');
+      diffList.innerHTML = '';
+
+      for (const [key, attr] of Object.entries(det.extracted_attributes)) {
+        if (attr.value) {
+          const card = document.createElement('div');
+          card.className = 'attribute-row-card';
+          card.innerHTML = `
+            <div>
+              <div class="attr-name">${key}</div>
+              <div class="attr-value">${attr.formatted_value || attr.value}</div>
+            </div>
+            <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 0.35rem;">
+              <span class="badge-pill" style="font-size: 0.65rem;">${attr.source} • ${Math.round(attr.confidence * 100)}%</span>
+              <button class="btn btn-secondary" style="padding: 0.15rem 0.45rem; font-size: 0.65rem;" onclick="openWhyModal('${key}')">Why?</button>
+            </div>
+          `;
+          attrGrid.appendChild(card);
+
+          // STAGE 4: Refine Diff Row
+          const diffRow = document.createElement('div');
+          diffRow.className = 'transform-card';
+          diffRow.innerHTML = `
+            <div class="transform-pill-raw">${attr.raw_token || attr.value}</div>
+            <div class="transform-arrow">→</div>
+            <div class="transform-pill-refined">${attr.formatted_value || attr.value}</div>
+            <div class="transform-rule-text">${attr.rule_applied || 'LOV standard'}</div>
+          `;
+          diffList.appendChild(diffRow);
+        }
+      }
+
+      // STAGE 3: Evidence
+      document.getElementById('evi_domain').innerText = `🔒 ${det.evidence.source_url || 'https://manufacturer.com'}`;
+      if (det.evidence.chunks && det.evidence.chunks.length > 0) {
+        document.getElementById('evi_snippet_text').innerText = det.evidence.chunks[0].text;
+      }
+
+      // STAGE 5: Validate
+      const score = Math.round(data.quality_score);
+      document.getElementById('val_score_num').innerText = score;
+      const isVer = data.enrichment_status === 'VERIFIED';
+      document.getElementById('val_status_tag').innerText = isVer ? 'VERIFIED FOR COMMERCE' : 'HUMAN REVIEW REQUIRED';
+      document.getElementById('val_status_tag').style.color = isVer ? 'var(--accent-emerald)' : 'var(--accent-amber)';
+      document.getElementById('val_reasons_summary').innerText = data.reasons.length ? data.reasons.join('; ') : 'All core MVP fields, controlled LOVs, and UOM formats passed automated validation.';
+
+      // STAGE 6: Ready
+      document.getElementById('ready_brand').innerText = rec.BRAND_NAME || 'Brand';
+      document.getElementById('ready_mpn').innerText = rec.MANUFACTURER_PART_NUMBER || 'MPN';
+      document.getElementById('ready_item_summary').innerText = `${rec['Fitting Type'] || 'Fitting'} • ${rec['Connection Size'] || 'Size'} • ${rec['Material'] || 'Material'}`;
+
+      document.getElementById('out_ready_title').value = rec['Product Name'] || '';
+      document.getElementById('out_ready_short').value = rec.SHORT_DESC || '';
+      document.getElementById('out_ready_mob').value = rec.MOBILE_DESC || '';
+      document.getElementById('out_ready_inv').value = rec.INVOICE_DESC || '';
+      document.getElementById('out_ready_long').value = rec.LONG_DESC1 || '';
+
+      updateCharCounter('cnt_ready_title', (rec['Product Name'] || '').length, 200);
+      updateCharCounter('cnt_ready_short', (rec.SHORT_DESC || '').length, 120);
+      updateCharCounter('cnt_ready_mob', (rec.MOBILE_DESC || '').length, 80);
+      updateCharCounter('cnt_ready_inv', (rec.INVOICE_DESC || '').length, 40);
+    }
+
+    function updateCharCounter(elId, current, max) {
+      const el = document.getElementById(elId);
+      el.innerText = `${current}/${max}`;
+      el.style.color = current <= max ? 'var(--accent-emerald)' : 'var(--accent-rose)';
+    }
+
+    function switchCopyTab(tabName) {
+      activeCopyTab = tabName;
+      document.querySelectorAll('.content-tab-btn').forEach((btn, idx) => {
+        const tabs = ['title', 'short', 'mob', 'inv', 'long'];
+        btn.classList.toggle('active', tabs[idx] === tabName);
+      });
+      document.querySelectorAll('.copy-tab-pane').forEach(p => p.style.display = 'none');
+      document.getElementById(`copy_tab_${tabName}`).style.display = 'block';
+    }
+
+    function copyActiveReadyText() {
+      let val = '';
+      if (activeCopyTab === 'title') val = document.getElementById('out_ready_title').value;
+      else if (activeCopyTab === 'short') val = document.getElementById('out_ready_short').value;
+      else if (activeCopyTab === 'mob') val = document.getElementById('out_ready_mob').value;
+      else if (activeCopyTab === 'inv') val = document.getElementById('out_ready_inv').value;
+      else if (activeCopyTab === 'long') val = document.getElementById('out_ready_long').value;
+
+      navigator.clipboard.writeText(val);
+      alert(`Copied ${activeCopyTab} description to clipboard!`);
+    }
+
+    function openWhyModal(attrKey) {
+      if (!currentEnrichmentData) return;
+      const attr = currentEnrichmentData.pipeline_details.extracted_attributes[attrKey];
+      if (!attr) return;
+
+      document.getElementById('m_why_attr').innerText = attrKey;
+      document.getElementById('m_why_raw').innerText = attr.raw_token || '(none)';
+      document.getElementById('m_why_norm').innerText = attr.formatted_value || attr.value;
+      document.getElementById('m_why_rule').innerText = attr.rule_applied || 'LOV standard';
+      document.getElementById('m_why_reason').innerText = attr.why_explanation || 'Validated against master reference domain.';
+
+      document.getElementById('whyModal').style.display = 'flex';
+    }
+
+    function closeWhyModal() {
+      document.getElementById('whyModal').style.display = 'none';
+    }
+
+    async function loadBatchDataset() {
+      try {
+        const res = await fetch('/batch/dataset?max_rows=200');
+        const data = await res.json();
+        if (data.status === 'success') {
+          document.getElementById('stat_total').innerText = data.total_processed;
+          document.getElementById('stat_verified').innerText = `${Math.round(data.verified_count/data.total_processed*100)}%`;
+          document.getElementById('stat_review').innerText = `${Math.round(data.review_required_count/data.total_processed*100)}%`;
+
+          const tbody = document.getElementById('batch_table_rows');
+          tbody.innerHTML = '';
+          data.records.forEach((rec, idx) => {
+            const tr = document.createElement('tr');
+            const isVer = rec.ENRICHMENT_STATUS === 'VERIFIED';
+            tr.innerHTML = `
+              <td style="color: var(--text-muted); font-family: 'JetBrains Mono';">${idx + 1}</td>
+              <td style="font-family: 'JetBrains Mono'; font-weight: 700; color: var(--accent-sky);">${rec.Mfg_Part_Num || '-'}</td>
+              <td style="max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${rec.Part_Desc || '-'}</td>
+              <td style="font-weight: 600;">${rec.MANUFACTURER_NAME || '-'}</td>
+              <td style="color: var(--accent-cyan); font-size: 0.72rem;">${rec.Classpath || '-'}</td>
+              <td style="font-weight: 700; font-family: 'JetBrains Mono'; color: ${isVer ? 'var(--accent-emerald)' : 'var(--accent-amber)'};">${Math.round(rec.QUALITY_SCORE || 0)}</td>
+              <td><span class="badge-pill" style="color: ${isVer ? 'var(--accent-emerald)' : 'var(--accent-amber)'};">${rec.ENRICHMENT_STATUS}</span></td>
+            `;
+            tr.onclick = () => {
+              document.getElementById('in_mpn').value = rec.Mfg_Part_Num || '';
+              document.getElementById('in_desc').value = rec.Part_Desc || '';
+              document.getElementById('in_manuf').value = rec.Part_Manuf || '';
+              document.getElementById('in_brand').value = rec.DIB_Brand || rec.E1_Brand || '';
+              scrollToSection('workspace');
+              triggerAnalyze();
+            };
+            tbody.appendChild(tr);
+          });
+        }
+      } catch (e) {
+        console.error('Batch load error:', e);
+      }
+    }
+
+    async function loadReviewQueue() {
+      try {
+        const res = await fetch('/review-queue');
+        const data = await res.json();
+        document.getElementById('rev_count_header').innerText = data.queue_count;
+
+        const listDiv = document.getElementById('review_cards_list');
+        listDiv.innerHTML = '';
+
+        if (data.items.length === 0) {
+          listDiv.innerHTML = `<div style="padding: 2rem; text-align: center; color: var(--text-muted);">No products currently flagged for review. All records verified!</div>`;
+          return;
+        }
+
+        data.items.forEach(item => {
+          const rec = item.record || item;
+          const card = document.createElement('div');
+          card.className = 'attribute-row-card';
+          card.style.borderColor = 'rgba(245,158,11,0.3)';
+          card.innerHTML = `
+            <div>
+              <div style="font-size: 0.88rem; font-weight: 700; color: var(--text-primary);">MPN: ${rec.Mfg_Part_Num || 'Unknown'} — ${rec.Part_Desc || ''}</div>
+              <div style="font-size: 0.75rem; color: var(--accent-amber); margin-top: 0.25rem;">⚠ ${rec.REVIEW_REASONS || 'Missing manufacturer in source catalog'}</div>
+              <div style="font-size: 0.72rem; color: var(--text-muted); margin-top: 0.15rem;">Suggested Alternatives: NIBCO Inc, Apollo Valves, Charlotte Pipe</div>
+            </div>
+            <button class="btn btn-secondary" style="font-size: 0.75rem;" onclick="inspectReviewItem('${rec.Mfg_Part_Num}', '${rec.Part_Desc || ''}', '${rec.Part_Manuf || ''}')">Inspect</button>
+          `;
+          listDiv.appendChild(card);
+        });
+      } catch (e) {}
+    }
+
+    function inspectReviewItem(mpn, desc, mfr) {
+      document.getElementById('in_mpn').value = mpn || '';
+      document.getElementById('in_desc').value = desc || '';
+      document.getElementById('in_manuf').value = mfr || '';
+      scrollToSection('workspace');
+      triggerAnalyze();
+    }
+
+    function scrollToSection(id) {
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    window.onload = init;
+  </script>
+</body>
+</html>
