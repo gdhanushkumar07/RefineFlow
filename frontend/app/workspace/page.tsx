@@ -24,7 +24,7 @@ import { ArrowLeft, ArrowRight, RefreshCw } from "lucide-react";
 function WorkspaceContent() {
   const searchParams = useSearchParams();
   const [presets, setPresets] = useState<PresetItem[]>([]);
-  const [selectedPresetId, setSelectedPresetId] = useState<string>("preset_1");
+  const [selectedPresetId, setSelectedPresetId] = useState<string>("preset_best_case");
   const [currentStage, setCurrentStage] = useState<number>(1);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [enrichmentData, setEnrichmentData] = useState<EnrichmentResponse | null>(null);

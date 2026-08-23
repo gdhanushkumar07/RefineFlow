@@ -136,13 +136,17 @@ def parse_product_description(part_desc: Optional[str], mfg_part_num: Optional[s
     if gemini_key and part_desc:
         try:
             from google import genai
+            from google.genai import types
             client = genai.Client(api_key=gemini_key)
             prompt = f"Parse the following product description into structured JSON hints:\nPart Number: {mfg_part_num or ''}\nDescription: {part_desc}\n\nRespond strictly with JSON: {{ 'mpn': str, 'brand_guess': str, 'product_type_guess': str, 'material_guess': str, 'connection_type_guess': str, 'dimensions_raw': list[str], 'pack_count': str, 'pressure_guess': str }}"
 
             response = client.models.generate_content(
                 model="gemini-2.5-flash",
                 contents=prompt,
-                config={"response_mime_type": "application/json"}
+                config=types.GenerateContentConfig(
+                    response_mime_type="application/json",
+                    temperature=0.0,
+                )
             )
             data = json.loads(response.text)
             return ParsedHints(
